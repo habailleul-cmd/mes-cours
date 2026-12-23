@@ -669,7 +669,7 @@ render();
  S.authReady=true;
  S.fb.U.getRedirectResult(S.fb.auth).catch(e=>{S.authErr=authMsg(e);render()});
  S.fb.U.onAuthStateChanged(S.fb.auth,onUser);
- if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 })();
 }
 </script>
