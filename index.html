@@ -433,9 +433,14 @@ function nameMenu(b,id){
  items.push({label:'Renommer…',on:()=>ask('Intitulé du cours',it.nom,v=>w(S.db.update('items',id,{nom:v})))});
  menu(b,items,it.nom);
 }
+// On iPhone the keyboard can hide a focused field (installed app mode): bring it back into view.
+document.addEventListener('focusin',e=>{const t=e.target;if(!t.matches('input,textarea')||t.closest('#menu'))return;setTimeout(()=>t.scrollIntoView({block:'center',behavior:'smooth'}),300)});
 function ask(title,val,cb,pw){
  const m=$('#menu');m.innerHTML=`<div class="h"></div><form id="rs" style="display:flex;gap:6px;padding:4px"><input id="rsi" style="flex:1;min-height:44px;border:1px solid var(--line);border-radius:6px;padding:0 8px;font-size:16px;background:var(--bg);color:var(--ink)"><button class="pri" style="min-height:44px">OK</button></form>`;
- m.querySelector('.h').textContent=title;m.hidden=false;$('#veil').hidden=false;const i=$('#rsi');if(pw){i.type='password';i.autocomplete='new-password'}i.value=val;i.focus();i.select();m.onclick=null;
+ m.querySelector('.h').textContent=title;m.hidden=false;$('#veil').hidden=false;
+ // pin to the top of the visible screen so the iPhone keyboard never covers the field
+ const vv=window.visualViewport;m.style.left=Math.max(8,((vv?vv.width:innerWidth)-m.offsetWidth)/2)+'px';m.style.top=((vv?vv.offsetTop:0)+60)+'px';
+ const i=$('#rsi');if(pw){i.type='password';i.autocomplete='new-password'}i.value=val;i.focus();i.select();m.onclick=null;
  $('#rs').onsubmit=e=>{e.preventDefault();const v=i.value.trim();closeMenu();if(v&&v!==val)cb(v)};
 }
 function addSem(){
