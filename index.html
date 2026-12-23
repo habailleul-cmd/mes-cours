@@ -162,6 +162,7 @@ h2{font-size:22px;margin:28px 0 10px;line-height:1.2}
 .auth{max-width:380px;margin:40px auto;text-align:center;display:flex;flex-direction:column;gap:12px}.auth h2{margin:4px 0 0;font-size:26px}.auth p{color:var(--mute);margin:0 0 6px;line-height:1.45}.alogo{width:72px;height:72px;border-radius:18px;margin:0 auto}
 .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border-radius:10px;border:1px solid var(--line);background:#fff;color:#1f1f1f;font:inherit;font-weight:600;cursor:pointer}.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px;margin:6px 0}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 .eform{display:flex;flex-direction:column;gap:8px}.eform input{min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--card);color:var(--ink)}.alt{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px}.alt button{border:0;background:none;color:var(--acc);font:inherit;font-size:14px;cursor:pointer;padding:6px;min-height:44px}.aerr{color:#ff8a8a;min-height:1em;font-size:14px}
+.acnote{flex-basis:100%;margin:4px 0 0;color:var(--mute);font-size:13px;line-height:1.4}.auth .acnote{text-align:center}
 </style>
 </head>
 <body>
@@ -399,9 +400,9 @@ function ueMenu(b,id){
   {label:`Supprimer l'UE (${n} cours)`,danger:true,on:()=>menu(b,[{label:'Oui, supprimer',danger:true,on:()=>delUe(id)},{label:'Non, garder',on:()=>{}}],'Supprimer '+(u.court||u.nom)+' ?')}
  ]);
 }
-function ask(title,val,cb){
+function ask(title,val,cb,pw){
  const m=$('#menu');m.innerHTML=`<div class="h"></div><form id="rs" style="display:flex;gap:6px;padding:4px"><input id="rsi" style="flex:1;min-height:44px;border:1px solid var(--line);border-radius:6px;padding:0 8px;font-size:16px;background:var(--bg);color:var(--ink)"><button class="pri" style="min-height:44px">OK</button></form>`;
- m.querySelector('.h').textContent=title;m.hidden=false;$('#veil').hidden=false;const i=$('#rsi');i.value=val;i.focus();i.select();m.onclick=null;
+ m.querySelector('.h').textContent=title;m.hidden=false;$('#veil').hidden=false;const i=$('#rsi');if(pw){i.type='password';i.autocomplete='new-password'}i.value=val;i.focus();i.select();m.onclick=null;
  $('#rs').onsubmit=e=>{e.preventDefault();const v=i.value.trim();closeMenu();if(v&&v!==val)cb(v)};
 }
 function addSem(){
@@ -583,10 +584,11 @@ function pickImport(){
 }
 
 // ---------- account (web version) ----------
+const hasPw=()=>!!(S.user&&S.user.providerData.some(p=>p.providerId==='password'));
 const isOwner=()=>!!(S.user&&S.user.email===OWNER);
 function acctBar(){
  const canImport=S.db&&(isOwner()||S.db.kind==='claude'||!S.cours.size);
- return `<div class="acct"><div><h3>Mon compte</h3><p>${S.user?esc(S.user.email):'Version Claude'}</p></div><div class="btns"><button data-act="export">Exporter mes données</button>${canImport?'<button data-act="import">Importer un fichier</button>':''}${isOwner()?'<button data-act="access">Qui a accès</button>':''}${S.user?'<button data-act="logout">Se déconnecter</button>':''}</div></div>`;
+ return `<div class="acct"><div><h3>Mon compte</h3><p>${S.user?esc(S.user.email):'Version Claude'}</p></div><div class="btns"><button data-act="export">Exporter mes données</button>${canImport?'<button data-act="import">Importer un fichier</button>':''}${isOwner()?'<button data-act="access">Qui a accès</button>':''}${S.user&&!hasPw()?'<button data-act="setpw">Créer un mot de passe pour l’app</button>':''}${S.user?'<button data-act="logout">Se déconnecter</button>':''}</div></div>${S.user&&!hasPw()?'<p class="acnote">Dans l’app installée sur l’écran d’accueil ou le Dock, la connexion Google est souvent bloquée par Apple. Crée un mot de passe ici, puis connecte-toi dans l’app avec ton adresse e-mail et ce mot de passe.</p>':''}`;
 }
 const LOGO='<img class="alogo" src="icons/icon-192.png" alt="" width="72" height="72">';
 const GLOGO='<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
@@ -595,12 +597,13 @@ function authView(){
  if(u&&!u.emailVerified)return `<div class="auth">${LOGO}<h2>Confirme ton adresse</h2><p>Un e-mail de confirmation a été envoyé à <b>${esc(u.email)}</b>. Ouvre-le, touche le lien, puis reviens ici.</p><button class="pri" data-act="everified">J'ai confirmé</button><div class="alt"><button data-act="eresend">Renvoyer l'e-mail</button><button data-act="logout">Changer de compte</button></div>${err}</div>`;
  if(u&&S.denied)return `<div class="auth">${LOGO}<h2>Accès en attente</h2><p>Le compte <b>${esc(u.email)}</b> n'a pas encore accès à ces cours. Demande à Harold de l'ajouter dans « Mon compte › Qui a accès ».</p><div class="alt"><button data-act="retry">Réessayer</button><button data-act="logout">Changer de compte</button></div></div>`;
  return `<div class="auth">${LOGO}<h2>Mes cours</h2><p>Connecte-toi pour retrouver tes cours sur tous tes appareils.</p>
-<button class="gbtn" data-act="glogin">${GLOGO}Continuer avec Google</button>
-<div class="or">ou avec ton e-mail</div>
+${standalone()?'<p class="acnote">Connecte-toi avec ton adresse e-mail et ton mot de passe. Pas encore de mot de passe ? Touche « Première fois » en dessous.</p>':`<button class="gbtn" data-act="glogin">${GLOGO}Continuer avec Google</button>
+<div class="or">ou avec ton e-mail</div>`}
 <form id="elog" class="eform"><input type="email" name="e" autocomplete="username" placeholder="Adresse e-mail" required aria-label="Adresse e-mail"><input type="password" name="p" autocomplete="current-password" placeholder="Mot de passe (6 caractères minimum)" minlength="6" required aria-label="Mot de passe"><button class="pri">Se connecter</button></form>
 <div class="alt"><button data-act="esignup">Première fois : créer mon mot de passe</button><button data-act="ereset">Mot de passe oublié</button></div>${err}</div>`;
 }
-function authMsg(e){const c=(e&&e.code)||'';return({'auth/invalid-credential':'Adresse ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':"Aucun compte avec cette adresse. Touche « Première fois » pour le créer.",'auth/email-already-in-use':'Un compte existe déjà avec cette adresse : connecte-toi.','auth/weak-password':'Le mot de passe doit faire au moins 6 caractères.','auth/invalid-email':"Cette adresse e-mail n'est pas valide.",'auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d’essais. Réessaie dans quelques minutes.'})[c]||('Connexion impossible ('+(c||e)+').')}
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function authMsg(e){const c=(e&&e.code)||'';return({'auth/invalid-credential':'Adresse ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':"Aucun compte avec cette adresse. Touche « Première fois » pour le créer.",'auth/email-already-in-use':'Un compte existe déjà avec cette adresse : connecte-toi.','auth/weak-password':'Le mot de passe doit faire au moins 6 caractères.','auth/invalid-email':"Cette adresse e-mail n'est pas valide.",'auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/requires-recent-login':'Pour des raisons de sécurité, déconnecte-toi, reconnecte-toi, puis recommence.','auth/provider-already-linked':'Tu as déjà un mot de passe.','auth/credential-already-in-use':'Cette adresse a déjà un mot de passe.','auth/too-many-requests':'Trop d’essais. Réessaie dans quelques minutes.'})[c]||('Connexion impossible ('+(c||e)+').')}
 async function authAct(a){
  const fb=S.fb;if(!fb)return;const {U,auth}=fb;S.authErr='';
  const form=$('#elog');const em=form?form.e.value.trim():'',pw=form?form.p.value:'';
@@ -627,6 +630,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  else if(a==='export')downloadExport();
  else if(a==='import')pickImport();
  else if(a==='access')accessMenu(b);
+ else if(a==='setpw')ask('Choisis un mot de passe (6 caractères minimum)','',async v=>{const {U,auth}=S.fb;try{if(v.length<6)throw {code:'auth/weak-password'};await U.linkWithCredential(auth.currentUser,U.EmailAuthProvider.credential(auth.currentUser.email,v));await auth.currentUser.reload();S.user=auth.currentUser;render();toast('Mot de passe créé : tu peux te connecter avec dans l’app installée',()=>{})}catch(e){console.error(e);toast(authMsg(e),()=>{})}},true);
 });
 
 // ---------- connect ----------
