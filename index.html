@@ -204,7 +204,7 @@ const DEF_COLS=[
 const GC=['#00c875','#579bfc','#a25ddc','#fdab3d','#e2445c','#ff158a','#037f4c','#66ccff','#ffcb00','#784bd1','#9cd326','#ff642e'];
 const SECS=['CM','TD'];
 const TY={status:'Sélection avec couleurs',text:'Texte libre',number:'Nombre',date:'Date'};
-const S={db:null,cours:new Map(),items:new Map(),cols:DEF_COLS,sems:new Map(),sem:null,loaded:{c:0,i:0,k:0,s:0},ready:false,q:'',msg:'',view:'all',focusNew:null,fb:null,user:null,authReady:false,authErr:'',denied:false,acces:null};
+const S={fx:{confettis:true,liens:true},db:null,cours:new Map(),items:new Map(),cols:DEF_COLS,sems:new Map(),sem:null,loaded:{c:0,i:0,k:0,s:0},ready:false,q:'',msg:'',view:'all',focusNew:null,fb:null,user:null,authReady:false,authErr:'',denied:false,acces:null};
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let collapsed=LS.get('collapsed2',{});S.view='all';
 const $=s=>document.querySelector(s);
@@ -251,7 +251,7 @@ function cell(i,c){
 const DOCIC='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V9h5.5zM8 13h8v1.6H8zm0 3.4h8V18H8z"/></svg>';
 const DIRIC='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M3 5.5A1.5 1.5 0 0 1 4.5 4h5l2 2.5h8A1.5 1.5 0 0 1 21 8v10.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></svg>';
 const isDir=u=>/\/folders\//.test(u||'');
-const row=(i,cols)=>`<tr data-i="${esc(i.id)}"><td class="nm" data-l="Intitulé"><div class="nmw"><button class="nmb" data-act="nmmenu" title="${esc(i.nom)}">${esc(i.nom)}</button>${i.lien?`<a class="doc${isDir(i.lien)?' dir':''}" href="${esc(i.lien)}" target="_blank" rel="noopener" aria-label="${isDir(i.lien)?'Ouvrir le dossier du cours':'Ouvrir le document du cours'}" title="${isDir(i.lien)?'Ouvrir le dossier':'Ouvrir le document'}">${isDir(i.lien)?DIRIC:DOCIC}</a>`:''}</div></td>${cols.map(c=>cell(i,c)).join('')}<td class="x"><button data-act="del" aria-label="Supprimer">×</button></td></tr>`;
+const row=(i,cols)=>`<tr data-i="${esc(i.id)}"><td class="nm" data-l="Intitulé"><div class="nmw"><button class="nmb" data-act="nmmenu" title="${esc(i.nom)}">${esc(i.nom)}</button>${i.lien&&S.fx.liens!==false?`<a class="doc${isDir(i.lien)?' dir':''}" href="${esc(i.lien)}" target="_blank" rel="noopener" aria-label="${isDir(i.lien)?'Ouvrir le dossier du cours':'Ouvrir le document du cours'}" title="${isDir(i.lien)?'Ouvrir le dossier':'Ouvrir le document'}">${isDir(i.lien)?DIRIC:DOCIC}</a>`:''}</div></td>${cols.map(c=>cell(i,c)).join('')}<td class="x"><button data-act="del" aria-label="Supprimer">×</button></td></tr>`;
 function sumRow(its,cols){
  return `<tr class="sum"><td class="nm"></td>${cols.map(c=>{
   if(c.type==='status')return `<td data-l="${esc(c.label)}">${its.length?`<div class="bar">${bar(its,c)}</div>`:''}</td>`;
@@ -379,6 +379,7 @@ function buzz(){
  document.head.append(l);l.click();l.remove();
 }
 function party(){
+ if(S.fx&&S.fx.confettis===false)return;
  try{buzz()}catch(e){}
  const cv=document.createElement('canvas');cv.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50';document.body.appendChild(cv);
  const W=cv.width=innerWidth*devicePixelRatio,H=cv.height=innerHeight*devicePixelRatio,x=cv.getContext('2d'),d=devicePixelRatio;
@@ -450,9 +451,10 @@ function nameMenu(b,id){
   if(!/^https?:\/\//i.test(v)){toast("Ce n'est pas un lien (il doit commencer par https://)",()=>{});return}
   w(S.db.update('items',id,{lien:v}))});
  const items=[];
- if(it.lien)items.push({label:isDir(it.lien)?'📁 Ouvrir le dossier':'📄 Ouvrir le document',on:()=>window.open(it.lien,'_blank','noopener')});
- items.push({label:it.lien?'Modifier le lien…':'🔗 Ajouter un lien Google Docs…',on:setLink});
- if(it.lien)items.push({label:'Retirer le lien',on:()=>{const p=it.lien;w(S.db.update('items',id,{lien:null}));toast('Lien retiré',()=>w(S.db.update('items',id,{lien:p})))}});
+ const L=S.fx.liens!==false;
+ if(L&&it.lien)items.push({label:isDir(it.lien)?'📁 Ouvrir le dossier':'📄 Ouvrir le document',on:()=>window.open(it.lien,'_blank','noopener')});
+ if(L)items.push({label:it.lien?'Modifier le lien…':'🔗 Ajouter un lien Google Docs…',on:setLink});
+ if(L&&it.lien)items.push({label:'Retirer le lien',on:()=>{const p=it.lien;w(S.db.update('items',id,{lien:null}));toast('Lien retiré',()=>w(S.db.update('items',id,{lien:p})))}});
  items.push({label:'Renommer…',on:()=>ask('Intitulé du cours',it.nom,v=>w(S.db.update('items',id,{nom:v})))});
  menu(b,items,it.nom);
 }
@@ -609,15 +611,17 @@ async function firebaseStore(){
  let db;try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){db=F.getFirestore(app)}
  const auth=U.getAuth(app);
  const toMap=s=>new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]));
- const st={kind:'fb',auth,U,F,db,
-  newId:col=>F.doc(F.collection(db,col)).id,
-  set:(col,id,data)=>F.setDoc(F.doc(db,col,id),data),
-  update:(col,id,data)=>F.updateDoc(F.doc(db,col,id),flat(data)),
-  del:(col,id)=>F.deleteDoc(F.doc(db,col,id)),
+ // pre is '' for the shared table (Garance's) or 'espaces/<uid>/' for someone with their own space
+ const P=col=>col==='meta'?col:st.pre+col;
+ const st={kind:'fb',auth,U,F,db,pre:'',
+  newId:col=>F.doc(F.collection(db,P(col))).id,
+  set:(col,id,data)=>F.setDoc(F.doc(db,P(col),id),data),
+  update:(col,id,data)=>F.updateDoc(F.doc(db,P(col),id),flat(data)),
+  del:(col,id)=>F.deleteDoc(F.doc(db,P(col),id)),
   // a snapshot from the offline cache counts as loaded when it holds something
-  watch:(col,cb,fail)=>F.onSnapshot(F.collection(db,col),{includeMetadataChanges:true},s=>{cb(toMap(s),!s.metadata.fromCache||s.size>0);fbState(s.metadata)},fail),
-  watchDoc:(col,id,cb,fail)=>F.onSnapshot(F.doc(db,col,id),{includeMetadataChanges:true},s=>cb(s.exists()?s.data():null,!s.metadata.fromCache||s.exists()),fail)};
- st.importAll=async data=>{const ops=importOps(data);for(let k=0;k<ops.length;k+=400){const b=F.writeBatch(db);for(const [col,id,d] of ops.slice(k,k+400))b.set(F.doc(db,col,id),d);await b.commit()}return ops.length};
+  watch:(col,cb,fail)=>F.onSnapshot(F.collection(db,P(col)),{includeMetadataChanges:true},s=>{cb(toMap(s),!s.metadata.fromCache||s.size>0);fbState(s.metadata)},fail),
+  watchDoc:(col,id,cb,fail)=>F.onSnapshot(F.doc(db,P(col),id),{includeMetadataChanges:true},s=>cb(s.exists()?s.data():null,!s.metadata.fromCache||s.exists()),fail)};
+ st.importAll=async data=>{const ops=importOps(data);for(let k=0;k<ops.length;k+=400){const b=F.writeBatch(db);for(const [col,id,d] of ops.slice(k,k+400))b.set(F.doc(db,P(col),id),d);await b.commit()}return ops.length};
  return st;
 }
 function fbState(m){if(!S.ready)return;const e=$('#sync');if(e.dataset.s==='save'||e.dataset.s==='err')return;setSync(m.fromCache?'wait':'ok',m.fromCache?'Hors ligne':'Synchronisé')}
@@ -652,14 +656,14 @@ const hasPw=()=>!!(S.user&&S.user.providerData.some(p=>p.providerId==='password'
 const isOwner=()=>!!(S.user&&S.user.email===OWNER);
 function acctBar(){
  const canImport=S.db&&(isOwner()||S.db.kind==='claude'||!S.cours.size);
- return `<div class="acct"><div><h3>Mon compte</h3><p>${S.user?esc(S.user.email):'Version Claude'}</p></div><div class="btns"><button data-act="export">Exporter mes données</button>${canImport?'<button data-act="import">Importer un fichier</button>':''}${isOwner()?'<button data-act="access">Qui a accès</button>':''}${S.user&&!hasPw()?'<button data-act="setpw">Créer un mot de passe pour l’app</button>':''}${S.user?'<button data-act="logout">Se déconnecter</button>':''}</div>${S.user&&!hasPw()?'<p class="acnote">Dans l’app installée sur l’écran d’accueil ou le Dock, la connexion Google est souvent bloquée par Apple. Crée un mot de passe ici, puis connecte-toi dans l’app avec ton adresse e-mail et ce mot de passe.</p>':''}</div>`;
+ return `<div class="acct"><div><h3>Mon compte</h3><p>${S.user?esc(S.user.email):'Version Claude'}</p></div><div class="btns"><button data-act="export">Exporter mes données</button>${canImport?'<button data-act="import">Importer un fichier</button>':''}<button data-act="fx">Fonctions</button>${isOwner()?'<button data-act="access">Qui a accès</button>':''}${S.user&&!hasPw()?'<button data-act="setpw">Créer un mot de passe pour l’app</button>':''}${S.user?'<button data-act="logout">Se déconnecter</button>':''}</div>${S.user&&!hasPw()?'<p class="acnote">Dans l’app installée sur l’écran d’accueil ou le Dock, la connexion Google est souvent bloquée par Apple. Crée un mot de passe ici, puis connecte-toi dans l’app avec ton adresse e-mail et ce mot de passe.</p>':''}</div>`;
 }
 const LOGO='<img class="alogo" src="icons/icon-192.png" alt="" width="72" height="72">';
 const GLOGO='<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 function authView(){
  const u=S.user,err=`<p class="aerr" role="status">${esc(S.authErr||'')}</p>`;
  if(u&&!verified(u))return `<div class="auth">${LOGO}<h2>Confirme ton adresse</h2><p>Un e-mail de confirmation a été envoyé à <b>${esc(u.email)}</b>. Ouvre-le, touche le lien, puis reviens ici.</p><button class="pri" data-act="everified">J'ai confirmé</button><div class="alt"><button data-act="eresend">Renvoyer l'e-mail</button><button data-act="logout">Changer de compte</button></div>${err}</div>`;
- if(u&&S.denied)return `<div class="auth">${LOGO}<h2>Accès en attente</h2><p>Le compte <b>${esc(u.email)}</b> n'a pas encore accès à ces cours. Demande à Harold de l'ajouter dans « Mon compte › Qui a accès ».</p><div class="alt"><button data-act="retry">Réessayer</button><button data-act="logout">Changer de compte</button></div></div>`;
+ if(u&&S.denied)return `<div class="auth">${LOGO}<h2>Accès en attente</h2><p>Le compte <b>${esc(u.email)}</b> n'a pas encore accès à l'app. Demande à Harold de l'ajouter dans « Mon compte › Qui a accès ».</p><div class="alt"><button data-act="retry">Réessayer</button><button data-act="logout">Changer de compte</button></div></div>`;
  return `<div class="auth">${LOGO}<h2>Mes cours</h2><p>Connecte-toi pour retrouver tes cours sur tous tes appareils.</p>
 ${standalone()?'<p class="acnote">Connecte-toi avec ton adresse e-mail et ton mot de passe. Pas encore de mot de passe ? Touche « Première fois » en dessous.</p>':`<button class="gbtn" data-act="glogin">${GLOGO}Continuer avec Google</button>
 <div class="or">ou avec ton e-mail</div>`}
@@ -687,20 +691,30 @@ async function authAct(a){
 }
 document.addEventListener('submit',async e=>{if(e.target.id!=='elog')return;e.preventDefault();const f=e.target;S.authErr='';try{await keepPref();await S.fb.U.signInWithEmailAndPassword(S.fb.auth,f.e.value.trim(),f.p.value)}catch(er){S.authErr=authMsg(er);render()}});
 function accessMenu(b){
- const list=(S.acces&&Array.isArray(S.acces.emails))?S.acces.emails:[];
- const save=l=>w(S.db.set('meta','acces',{emails:l}));
- menu(b,[...list.map(m=>({label:'Retirer '+m,danger:true,on:()=>save(list.filter(x=>x!==m))})),{label:'+ Ajouter une adresse e-mail…',on:()=>ask('Adresse e-mail à autoriser','',v=>{v=v.toLowerCase();if(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)&&!list.includes(v))save([...list,v])})}],list.length?'Ont accès en plus de toi':'Personne d’autre n’a accès pour l’instant');
+ const a=S.acces||{},list=Array.isArray(a.emails)?a.emails:[],solo=Array.isArray(a.solo)?a.solo:[];
+ const save=(l,s)=>w(S.db.set('meta','acces',{emails:l,solo:s}));
+ const ok=v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)&&!list.includes(v)&&!solo.includes(v)&&v!==OWNER;
+ menu(b,[...list.map(m=>({label:'Retirer '+m+' (ce tableau)',danger:true,on:()=>save(list.filter(x=>x!==m),solo)})),
+  ...solo.map(m=>({label:'Retirer '+m+' (son espace)',danger:true,on:()=>save(list,solo.filter(x=>x!==m))})),
+  {label:'+ Partager ce tableau avec…',on:()=>ask('Adresse e-mail (verra et modifiera ce tableau)','',v=>{v=v.toLowerCase();if(ok(v))save([...list,v],solo)})},
+  {label:'+ Inviter avec son propre espace…',on:()=>ask('Adresse e-mail (aura son tableau à elle, vide au départ)','',v=>{v=v.toLowerCase();if(ok(v))save(list,[...solo,v])})}],
+  list.length||solo.length?'Qui a accès':'Personne d’autre n’a accès pour l’instant');
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
  if(['glogin','esignup','ereset','eresend','everified','retry','logout'].includes(a))authAct(a);
  else if(a==='export')downloadExport();
  else if(a==='import')pickImport();
  else if(a==='access')accessMenu(b);
+ else if(a==='fx')fxMenu(b);
  else if(a==='setpw')ask('Choisis un mot de passe (6 caractères minimum)','',async v=>{const {U,auth}=S.fb;try{if(v.length<6)throw {code:'auth/weak-password'};await U.linkWithCredential(auth.currentUser,U.EmailAuthProvider.credential(auth.currentUser.email,v));await auth.currentUser.reload();S.user=auth.currentUser;render();toast('Mot de passe créé : tu peux te connecter avec dans l’app installée',()=>{})}catch(e){console.error(e);toast(authMsg(e),()=>{})}},true);
 });
 
 // ---------- connect ----------
 let unsubs=[];
+// Optional features, switched on or off per space (config/fonctions)
+const FX_DEF={confettis:true,liens:true};
+const FX_LBL={confettis:'Confettis quand un cours passe à « Fini ! »',liens:'Liens vers les documents et dossiers'};
+function fxMenu(b){menu(b,Object.keys(FX_DEF).map(k=>({label:(S.fx[k]?'✓ ':'○ ')+FX_LBL[k],on:()=>w(S.db.set('config','fonctions',{...S.fx,[k]:!S.fx[k]}))})),'Fonctions de mon espace')}
 function stopAll(){unsubs.forEach(f=>{try{if(typeof f==='function')f()}catch(e){}});unsubs=[]}
 function start(store){
  stopAll();S.db=store;S.ready=false;S.denied=false;S.loaded={c:0,i:0,k:0,s:0};
@@ -710,6 +724,7 @@ function start(store){
  unsubs.push(store.watch('semestres',(m,fin)=>{S.sems=m;if(fin)S.loaded.s=1;chk();schedule()},fail));
  unsubs.push(store.watch('cours',(m,fin)=>{S.cours=m;if(fin)S.loaded.c=1;chk();schedule()},fail));
  unsubs.push(store.watch('items',(m,fin)=>{S.items=m;if(fin)S.loaded.i=1;chk();schedule()},fail));
+ S.fx={...FX_DEF};unsubs.push(store.watchDoc('config','fonctions',d=>{S.fx={...FX_DEF,...(d||{})};schedule()},()=>{}));
  unsubs.push(store.watchDoc('config','colonnes',(d,fin)=>{if(d&&Array.isArray(d.list))S.cols=sanitizeCols(d.list);if(fin)S.loaded.k=1;chk();schedule()},fail));
  if(store.kind==='fb'&&isOwner())unsubs.push(store.watchDoc('meta','acces',d=>{S.acces=d},()=>{}));
 }
@@ -717,7 +732,16 @@ function onUser(u){
  stopAll();S.user=u||null;S.db=null;S.ready=false;S.denied=false;S.msg='';S.cours=new Map();S.items=new Map();S.sems=new Map();S.sem=null;
  if(!u){setSync('wait','Non connectée');render();return}
  if(!verified(u)){setSync('wait','E-mail à confirmer');render();return}
- setSync('wait');render();start(S.fb);
+ setSync('wait');render();pickSpace(u).then(pre=>{if(S.user!==u)return;if(pre===null){S.denied=true;setSync('wait','Accès en attente');render();return}S.fb.pre=pre;start(S.fb)});
+}
+// Shared table for the owner and the addresses in meta/acces.emails; a private space for those in meta/acces.solo.
+async function pickSpace(u){
+ if(isOwner())return '';
+ const k='space:'+u.uid,em=(u.email||'').toLowerCase();
+ try{const {F,db}=S.fb;const s=await F.getDoc(F.doc(db,'meta','acces'));const d=s.exists()?s.data():{};
+  const pre=(d.solo||[]).includes(em)?'espaces/'+u.uid+'/':(d.emails||[]).includes(em)?'':null;
+  LS.set(k,pre);return pre}
+ catch(e){console.error(e);if(e&&e.code==='permission-denied'){LS.set(k,null);return null}const c=LS.get(k,undefined);return c===undefined?'':c}
 }
 render();
 (async()=>{
