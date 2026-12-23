@@ -130,6 +130,22 @@ h2{font-size:22px;margin:28px 0 10px;line-height:1.2}
 .sheet button{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 10px;font-weight:600}
 .opts{margin:8px 0 0 8px;display:grid;gap:6px}
 .opt input[data-k=olabel]{flex:1 1 140px}
+.hbox{background:var(--soft);border-radius:18px;padding:4px 16px 18px;margin-top:14px}.hbox>h2{margin:14px 0 2px;font-size:24px}.hsub{margin:0 0 6px;color:var(--mute);font-size:14px}
+.tools.lec [data-act=cfg]{display:none}
+.lks .kpi b{color:#a25ddc}.lk small{display:block;color:var(--mute);font-size:12px}
+.lbtn{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-weight:600;padding:0 14px}.lbtn.xl{margin-top:12px}
+.lbox{background:var(--card);border-radius:12px;padding:14px 16px}.lnote{margin:10px 0 0;color:var(--mute);font-size:13px;line-height:1.4}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));column-gap:16px}
+.vb{display:flex;align-items:stretch;gap:6px;height:170px}.vbc{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}.vbc em{font-style:normal;font-weight:700;font-size:13px}.vbt{flex:1;width:100%;max-width:46px;display:flex;flex-direction:column;justify-content:flex-end}.vbt i{display:block;background:#a25ddc;opacity:.55;border-radius:0}.vbt i:last-child{border-radius:0 0 4px 4px}.vbt i:first-child{border-radius:4px 4px 0 0}.vbt i:only-child{border-radius:4px}.vbt i.b{opacity:.25}.vbc.on .vbt i{opacity:1}.vbc.on .vbt i.b{opacity:.4}.vbc span{font-size:12px;color:var(--mute);white-space:nowrap}
+.hb{display:flex;flex-direction:column;gap:8px}.hbr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}.hbr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hbt{height:12px;border-radius:6px;background:var(--soft);display:flex;overflow:hidden}.hbt i{display:block;height:100%;background:#a25ddc}.hbt i.b{background:#a25ddc;opacity:.35}.hbr em{font-style:normal;font-weight:700;font-size:13px;white-space:nowrap}
+.lrow{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.lrow:last-child{border:0}.lrow em{font-style:normal;color:var(--mute);white-space:nowrap}
+.lfil{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 10px}.lfil select{font:inherit;min-height:44px;padding:0 10px;border-radius:8px;background:var(--card);color:var(--ink);border:1px solid var(--line);max-width:100%}.lcount{color:var(--mute);font-size:14px;margin-inline-end:auto}
+.ladd{--c:#a25ddc;margin:0 0 12px}
+.blist{background:var(--card);border-radius:12px;overflow:hidden}
+.brow{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;border-bottom:1px solid var(--line);min-height:56px}.brow:last-child{border:0}
+.bchk{width:52px;height:56px;border:0;background:none;display:grid;place-items:center;padding:0}.bchk::before{content:'';width:24px;height:24px;border-radius:50%;border:2px solid var(--mute);box-sizing:border-box;display:grid;place-items:center;color:#fff;font-size:14px;font-weight:800}.brow.lu .bchk::before{content:'✓';background:#a25ddc;border-color:#a25ddc}
+.bt{all:unset;cursor:pointer;padding:8px 4px;min-width:0}.bt b{display:block;font-weight:600;font-size:15px;overflow-wrap:anywhere}.bt small{display:block;color:var(--mute);font-size:13px;overflow-wrap:anywhere}
+.bdate{border:0;background:none;color:var(--mute);font:inherit;font-size:13px;padding:0 12px;min-height:56px;white-space:nowrap}.bdate.none{color:#a25ddc;font-weight:600}
 [hidden]{display:none!important}.sheet .pri{background:var(--acc);color:#fff;border-color:var(--acc)}
 .back{min-height:40px;border:1px solid #4b5179;border-radius:8px;background:transparent;color:#fff;font-weight:600;padding:0 12px}
 .sems{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-top:8px}
@@ -205,7 +221,7 @@ const DEF_COLS=[
 const GC=['#00c875','#579bfc','#a25ddc','#fdab3d','#e2445c','#ff158a','#037f4c','#66ccff','#ffcb00','#784bd1','#9cd326','#ff642e'];
 const SECS=['CM','TD'];
 const TY={status:'Sélection avec couleurs',text:'Texte libre',number:'Nombre',date:'Date'};
-const S={fx:{confettis:true,liens:true},db:null,cours:new Map(),items:new Map(),cols:DEF_COLS,sems:new Map(),sem:null,loaded:{c:0,i:0,k:0,s:0},ready:false,q:'',msg:'',view:'all',focusNew:null,fb:null,user:null,authReady:false,authErr:'',denied:false,acces:null};
+const S={fx:{confettis:true,liens:true,lecture:true},livres:new Map(),lv:'all',lcat:'',lyr:'',db:null,cours:new Map(),items:new Map(),cols:DEF_COLS,sems:new Map(),sem:null,loaded:{c:0,i:0,k:0,s:0,l:0},ready:false,q:'',msg:'',view:'all',focusNew:null,fb:null,user:null,authReady:false,authErr:'',denied:false,acces:null};
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let collapsed=LS.get('collapsed2',{});S.view='all';
 const $=s=>document.querySelector(s);
@@ -316,8 +332,10 @@ function results(q){
 }
 function home(){
  const fc=focusCol();
- return `<h2 style="margin-top:4px">Choisis ton semestre</h2><div class="sems">${sems().map(s=>{const us=ues(s.id);const ids=new Set(us.map(u=>u.id));const its=[...S.items.values()].filter(i=>ids.has(i.cours));
+ const semsH=`<div class="sems">${sems().map(s=>{const us=ues(s.id);const ids=new Set(us.map(u=>u.id));const its=[...S.items.values()].filter(i=>ids.has(i.cours));
   return `<div style="position:relative"><button class="sem" data-act="opensem" data-v="${esc(s.id)}"><h4>${esc(s.nom)}</h4><p>${us.length} UE · ${its.length} cours</p>${fc&&its.length?`<div class="mini"><span>${esc(fc.label)}</span><div class="bar">${bar(its,fc)}</div><em>${pct(its,fc)} %</em></div>`:'<p>Pas encore de cours</p>'}</button><button class="more" data-act="semmenu" data-v="${esc(s.id)}" aria-label="Options du semestre" style="position:absolute;top:8px;right:8px">⋯</button></div>`}).join('')}<button class="newsem" data-act="addsem">+ Nouveau semestre</button></div>`;
+ if(S.fx.lecture===false)return `<h2 style="margin-top:4px">Choisis ton semestre</h2>`+semsH;
+ return `<section class="hbox"><h2>Cours</h2><p class="hsub">Choisis ton semestre</p>${semsH}</section><section class="hbox"><h2>Personnel</h2><div class="sems">${lecHome()}</div></section>`;
 }
 // Once the name column has scrolled away, pin a narrow "CM1"/"TD2" strip on the left; tap it to scroll back.
 const shortName=n=>{n=String(n||'').trim();const m=n.match(/^(CM|TD|TP)\s*\d+/i);return m?m[0].replace(/\s+/g,'').toUpperCase():n.split(/\s+/)[0].slice(0,6)};
@@ -336,6 +354,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('.pin>button');if
 function render(){
  pend=false;
  if(S.fb&&S.authReady&&(!S.user||!verified(S.user)||S.denied)){$('#back').hidden=true;$('#tools').hidden=true;$('#tabs').hidden=true;$('#title').textContent='Mes cours';$('#view').innerHTML=authView();return}
+ if(S.sem===LEC&&S.ready&&S.fx.lecture!==false){renderLecture();return}
+ if(S.sem===LEC)S.sem=S.ready?null:S.sem;
+ $('#back').textContent='‹ Semestres';$('#tools').classList.remove('lec');$('#q').placeholder='Rechercher un cours, un prof…';
+ if(S.sem===LEC){$('#back').hidden=true;$('#tools').hidden=true;$('#tabs').hidden=true;$('#view').innerHTML=`<div class="empty"><p>${esc(S.msg||'Chargement…')}</p></div>`;return}
  const inSem=S.sem&&S.sems.has(S.sem);if(S.ready&&S.sem&&!inSem)S.sem=null;
  $('#back').hidden=!S.sem;$('#tools').hidden=!S.sem;$('#tabs').hidden=!S.sem;
  $('#title').textContent=S.sem&&S.sems.get(S.sem)?S.sems.get(S.sem).nom:'Mes cours';
@@ -519,7 +541,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset?.f!=='uecol')return;const c=col6(t.value);document.querySelectorAll('#view [style*="--c"]').forEach(n=>n.style.setProperty('--c',c));document.querySelector('#tabs [aria-current=true]')?.style.setProperty('--c',c)});
 document.addEventListener('change',e=>{
- const t=e.target,f=t.dataset&&t.dataset.f;if(!f||!S.db)return;
+ const t=e.target,f=t.dataset&&t.dataset.f;if(!f||!S.db||f==='lcat'||f==='lyr')return;
  if(f==='uecol'){const u=S.cours.get(S.view);const v=col6(t.value);if(u&&v!==u.couleur)w(S.db.update('cours',u.id,{couleur:v}));return}
  if(f==='uename'){const v=t.value.trim()||'Sans nom';const u=S.cours.get(S.view);if(u&&v!==u.nom)w(S.db.update('cours',u.id,{nom:v}))}
  else if(f==='exam'){const v=t.value.trim();const u=S.cours.get(S.view);if(u&&v!==(u.examen||''))w(S.db.update('cours',u.id,{examen:v}))}
@@ -529,7 +551,7 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('#view input[data-f]')){e.preventDefault();e.target.blur()}});
 document.addEventListener('submit',e=>{
- const fm=e.target.closest('form.add');if(!fm)return;e.preventDefault();
+ const fm=e.target.closest('form.add');if(!fm||fm.classList.contains('ladd'))return;e.preventDefault();
  const inp=fm.querySelector('input');const v=inp.value.trim();if(!v||!S.db)return;
  const g=fm.dataset.g,s=fm.dataset.s;const max=Math.max(0,...itemsOf(g).map(i=>i.ordre||0));
  inp.value='';w(S.db.set('items',S.db.newId('items'),{nom:v,cours:g,sec:s,ordre:max+1,values:{}}));
@@ -588,7 +610,7 @@ $('#cfg').addEventListener('click',e=>{
 const FB_VER='13.5.1';
 const FB_CONF={apiKey:"AIzaSyAjXzbGRtCtqBgDDTa1dxnPlDTaUFmAEbU",authDomain:"mes-cours-garance.firebaseapp.com",projectId:"mes-cours-garance",storageBucket:"mes-cours-garance.firebasestorage.app",messagingSenderId:"497119808101",appId:"1:497119808101:web:619d6668ca5ac47f81148c"};
 const OWNER='ha.bailleul@gmail.com';
-const COLS=['semestres','cours','items'];
+const COLS=['semestres','cours','items','livres'];
 async function claudeStore(){
  let db=null;
  try{db=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){db=null}
@@ -630,7 +652,7 @@ function fbState(m){if(!S.ready)return;const e=$('#sync');if(e.dataset.s==='save
 // ---------- export / import ----------
 function exportData(){
  const strip=m=>[...m.values()].map(o=>({...o}));
- return{app:'mes-cours',version:1,exportedAt:new Date().toISOString(),semestres:strip(S.sems),cours:strip(S.cours),items:strip(S.items),colonnes:S.cols};
+ return{app:'mes-cours',version:1,exportedAt:new Date().toISOString(),semestres:strip(S.sems),cours:strip(S.cours),items:strip(S.items),livres:strip(S.livres),colonnes:S.cols};
 }
 function importOps(d){
  if(!d||d.app!=='mes-cours')throw new Error('format');
@@ -655,7 +677,7 @@ function pickImport(){
 const verified=u=>!!u&&(u.emailVerified||u.providerData.some(p=>p.providerId==='google.com'));
 const hasPw=()=>!!(S.user&&S.user.providerData.some(p=>p.providerId==='password'));
 const isOwner=()=>!!(S.user&&S.user.email===OWNER);
-const APPV='15 · 23 déc.';
+const APPV='16 · 24 déc.';
 function acctBar(){
  const canImport=S.db&&(isOwner()||S.db.kind==='claude'||!S.cours.size);
  return `<div class="acct"><div><h3>Mon compte</h3><p>${S.user?esc(S.user.email):'Version Claude'}</p><p class="appv">Version ${APPV}</p></div><div class="btns"><button data-act="export">Exporter mes données</button>${canImport?'<button data-act="import">Importer un fichier</button>':''}<button data-act="fx">Fonctions</button>${isOwner()?'<button data-act="access">Qui a accès</button>':''}${S.user&&!hasPw()?'<button data-act="setpw">Créer un mot de passe pour l’app</button>':''}${S.user?'<button data-act="logout">Se déconnecter</button>':''}</div>${S.user&&!hasPw()?'<p class="acnote">Dans l’app installée sur l’écran d’accueil ou le Dock, la connexion Google est souvent bloquée par Apple. Crée un mot de passe ici, puis connecte-toi dans l’app avec ton adresse e-mail et ce mot de passe.</p>':''}</div>`;
@@ -714,24 +736,25 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 // ---------- connect ----------
 let unsubs=[];
 // Optional features, switched on or off per space (config/fonctions)
-const FX_DEF={confettis:true,liens:true};
-const FX_LBL={confettis:'Confettis quand un cours passe à « Fini ! »',liens:'Liens vers les documents et dossiers'};
+const FX_DEF={confettis:true,liens:true,lecture:false};
+const FX_LBL={confettis:'Confettis quand un cours passe à « Fini ! »',liens:'Liens vers les documents et dossiers',lecture:'Personnel › KPIs lecture (suivi de mes livres)'};
 function fxMenu(b){menu(b,Object.keys(FX_DEF).map(k=>({label:(S.fx[k]?'✓ ':'○ ')+FX_LBL[k],on:()=>w(S.db.set('config','fonctions',{...S.fx,[k]:!S.fx[k]}))})),'Fonctions de mon espace')}
 function stopAll(){unsubs.forEach(f=>{try{if(typeof f==='function')f()}catch(e){}});unsubs=[]}
 function start(store){
- stopAll();S.db=store;S.ready=false;S.denied=false;S.loaded={c:0,i:0,k:0,s:0};
+ stopAll();S.db=store;S.ready=false;S.denied=false;S.loaded={c:0,i:0,k:0,s:0,l:0};
  const timer=setTimeout(()=>{if(!S.ready){S.msg="Impossible de joindre tes données pour l'instant. Elles s'afficheront dès que la connexion revient.";setSync('err','Connexion lente');render()}},12000);
  const chk=()=>{if(!S.ready&&S.loaded.c&&S.loaded.i&&S.loaded.k&&S.loaded.s){S.ready=true;clearTimeout(timer);setSync('ok');render()}};
  const fail=e=>{clearTimeout(timer);console.error(e);if(e&&e.code==='permission-denied'){S.denied=true;stopAll();setSync('wait','Accès en attente')}else{S.msg='Synchronisation interrompue. Recharge la page.';setSync('err','Synchronisation interrompue')}render()};
  unsubs.push(store.watch('semestres',(m,fin)=>{S.sems=m;if(fin)S.loaded.s=1;chk();schedule()},fail));
  unsubs.push(store.watch('cours',(m,fin)=>{S.cours=m;if(fin)S.loaded.c=1;chk();schedule()},fail));
  unsubs.push(store.watch('items',(m,fin)=>{S.items=m;if(fin)S.loaded.i=1;chk();schedule()},fail));
- S.fx={...FX_DEF};unsubs.push(store.watchDoc('config','fonctions',d=>{S.fx={...FX_DEF,...(d||{})};schedule()},()=>{}));
+ const fx0={...FX_DEF,lecture:store.kind!=='fb'||store.pre===''};S.fx={...fx0};unsubs.push(store.watchDoc('config','fonctions',d=>{S.fx={...fx0,...(d||{})};schedule()},()=>{}));
+ unsubs.push(store.watch('livres',(m,fin)=>{S.livres=m;if(fin)S.loaded.l=1;schedule()},e=>{console.error(e);S.loaded.l=1;schedule()}));
  unsubs.push(store.watchDoc('config','colonnes',(d,fin)=>{if(d&&Array.isArray(d.list))S.cols=sanitizeCols(d.list);if(fin)S.loaded.k=1;chk();schedule()},fail));
  if(store.kind==='fb'&&isOwner())unsubs.push(store.watchDoc('meta','acces',d=>{S.acces=d},()=>{}));
 }
 function onUser(u){
- stopAll();S.user=u||null;S.db=null;S.ready=false;S.denied=false;S.msg='';S.cours=new Map();S.items=new Map();S.sems=new Map();S.sem=null;
+ stopAll();S.user=u||null;S.db=null;S.ready=false;S.denied=false;S.msg='';S.cours=new Map();S.items=new Map();S.sems=new Map();S.livres=new Map();S.sem=null;
  if(!u){setSync('wait','Non connectée');render();return}
  if(!verified(u)){setSync('wait','E-mail à confirmer');render();return}
  setSync('wait');render();pickSpace(u).then(pre=>{if(S.user!==u)return;if(pre===null){S.denied=true;setSync('wait','Accès en attente');render();return}S.fb.pre=pre;start(S.fb)});
@@ -745,6 +768,180 @@ async function pickSpace(u){
   LS.set(k,pre);return pre}
  catch(e){console.error(e);if(e&&e.code==='permission-denied'){LS.set(k,null);return null}const c=LS.get(k,undefined);return c===undefined?'':c}
 }
+// ---------- lecture (Personnel › KPIs lecture) ----------
+// livres/<id>: {titre, auteur, format, note, cat, sub, serie, lu, date:'YYYY-MM-DD'|null, approx, ordre}
+// A reading year runs from 23 July to 22 July, as in Garance's note.
+const LEC='__lecture',LCOL='#a25ddc';
+const MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const isoToday=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const ryOf=iso=>{if(!iso)return null;const [y,m,d]=iso.split('-').map(Number);return (m>7||(m===7&&d>=23))?y:y-1};
+const ryLbl=y=>y+'-'+String((y+1)%100).padStart(2,'0');
+const fmtDate=(iso,approx)=>{if(!iso)return '';const [y,m,d]=iso.split('-').map(Number);return approx?'≈ '+MOIS[m-1]+' '+y:d+' '+MOIS[m-1]+' '+y};
+const livres=()=>[...S.livres.values()];
+const catOf=b=>b.cat?(b.sub?b.cat+' · '+b.sub:b.cat):'Sans catégorie';
+const cats=()=>{const seen=new Map();for(const b of livres().sort((a,b)=>(a.ordre??0)-(b.ordre??0)))if(!seen.has(catOf(b)))seen.set(catOf(b),{cat:b.cat||'',sub:b.sub||''});return [...seen.entries()]};
+const byDateDesc=(a,b)=>String(b.date||'').localeCompare(String(a.date||''))||(a.ordre??0)-(b.ordre??0);
+const fmtOf=b=>{const f=String(b.format||'');const t=[];if(/\bN\b/.test(f))t.push('numérique');if(/\bP\b/.test(f))t.push('papier');if(/ipad/i.test(f))t.push('iPad');return t.join(' + ')};
+function lecFilter(list){
+ const q=S.q.trim().toLowerCase();
+ if(q)list=list.filter(b=>[b.titre,b.auteur,b.serie,catOf(b),b.note].some(v=>String(v||'').toLowerCase().includes(q)));
+ if(S.lcat)list=list.filter(b=>catOf(b)===S.lcat);
+ return list;
+}
+function lecTabs(){
+ const all=livres(),lu=all.filter(b=>b.lu).length;
+ const t=[['all',"Vue d'ensemble"],['tous','Tous · '+all.length],['alire','À lire · '+(all.length-lu)],['lus','Lus · '+lu]]
+  .map(([v,l])=>`<button data-act="lview" data-v="${v}" aria-current="${S.lv===v}" style="--c:${LCOL}">${esc(l)}</button>`).join('');
+ const n=$('#tabs');if(n.dataset.h!==t){n.innerHTML=t;n.dataset.h=t}
+}
+const kpi=(n,l,sub)=>`<div class="kpi lk"><b>${n}</b><span>${esc(l)}</span>${sub?`<small>${esc(sub)}</small>`:''}</div>`;
+function hbars(rows,max){return `<div class="hb">${rows.map(([l,n,n2])=>`<div class="hbr"><span>${esc(l)}</span><div class="hbt"><i style="width:${max?Math.round(n/max*100):0}%"></i>${n2?`<i class="b" style="width:${Math.round(n2/max*100)}%"></i>`:''}</div><em>${n}${n2?' + '+n2:''}</em></div>`).join('')}</div>`}
+function vbars(rows,hl){const max=Math.max(1,...rows.map(r=>r[1]+(r[2]||0)));
+ return `<div class="vb">${rows.map(([l,n,n2],k)=>`<div class="vbc${k===hl?' on':''}"><em>${n+(n2||0)}</em><div class="vbt">${n2?`<i class="b" style="height:${n2/max*100}%"></i>`:''}<i style="height:${n/max*100}%"></i></div><span>${esc(l)}</span></div>`).join('')}</div>`}
+function lecOverview(){
+ const all=livres(),lus=all.filter(b=>b.lu),todo=all.length-lus.length;
+ if(!all.length)return `<div class="empty"><p>Aucun livre pour l'instant.</p><button class="pri" data-act="lview" data-v="alire">+ Ajouter un livre à lire</button></div>`;
+ const now=ryOf(isoToday());
+ const yrs=new Map();for(const b of lus){const y=ryOf(b.date);if(y==null)continue;const r=yrs.get(y)||[0,0];r[b.approx?1:0]++;yrs.set(y,r)}
+ const ys=[...yrs.keys()].sort((a,b)=>a-b);if(!ys.includes(now))ys.push(now);
+ const cur=yrs.get(now)||[0,0],curN=cur[0]+cur[1];
+ const start=new Date(now,6,23),days=Math.max(1,(Date.now()-start)/864e5),pace=curN/days*30.44;
+ const prev=yrs.get(now-1)||[0,0],prevN=prev[0]+prev[1];
+ const nodate=lus.filter(b=>!b.date).length,approx=lus.filter(b=>b.date&&b.approx).length;
+ let h=`<div class="ovtop lks">${kpi(lus.length,'livres lus en tout')}${kpi(curN,'lus cette année','depuis le 23 juillet')}${kpi(pace.toLocaleString('fr-FR',{maximumFractionDigits:1}),'livres par mois','rythme de cette année')}${kpi(todo,'à lire')}</div>`;
+ h+=`<button class="lbtn xl" data-act="lexport">Exporter en Excel</button>`;
+ h+=`<h2>Par année de lecture</h2><div class="lbox">${vbars(ys.map(y=>[ryLbl(y),(yrs.get(y)||[0,0])[0],(yrs.get(y)||[0,0])[1]]),ys.indexOf(now))}<p class="lnote">Du 23 juillet au 22 juillet.${approx?` La partie claire est estimée d'après l'ordre de ta note (${approx} livres).`:''}${nodate?` ${nodate} livres lus n'ont pas de date.`:''}${prevN?` L'an dernier à la même date : ${lus.filter(b=>ryOf(b.date)===now-1&&b.date<=String(+isoToday().slice(0,4)-1)+isoToday().slice(4)).length} livres.`:''}</p></div>`;
+ const months=[];const d0=new Date();for(let k=11;k>=0;k--){const d=new Date(d0.getFullYear(),d0.getMonth()-k,1);months.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))}
+ h+=`<h2>Les 12 derniers mois</h2><div class="lbox">${vbars(months.map(m=>[MOIS[+m.slice(5)-1].replace('.',''),lus.filter(b=>b.date&&!b.approx&&b.date.startsWith(m)).length]),11)}</div>`;
+ const cs=cats().map(([c])=>[c,all.filter(b=>catOf(b)===c&&b.lu).length,all.filter(b=>catOf(b)===c&&!b.lu).length]);
+ h+=`<div class="lgrid"><div><h2>Par catégorie</h2><div class="lbox">${hbars(cs,Math.max(1,...cs.map(r=>r[1]+r[2])))}<p class="lnote">Foncé : lus. Clair : à lire.</p></div></div>`;
+ const au=new Map();for(const b of lus)if(b.auteur){const k=b.auteur.trim().toLowerCase();const r=au.get(k)||[b.auteur.trim(),0];r[1]++;au.set(k,r)}
+ const top=[...au.values()].sort((a,b)=>b[1]-a[1]).slice(0,6);
+ h+=`<div><h2>Autrices et auteurs préférés</h2><div class="lbox">${hbars(top,top.length?top[0][1]:1)}</div></div>`;
+ const fN=lus.filter(b=>/\bN\b|ipad/i.test(b.format||'')).length,fP=lus.filter(b=>/\bP\b/.test(b.format||'')).length;
+ h+=`<div><h2>Format des livres lus</h2><div class="lbox">${hbars([['Numérique',fN],['Papier',fP]],Math.max(1,fN,fP))}<p class="lnote">Un livre lu dans les deux formats compte deux fois.</p></div></div>`;
+ const last=lus.filter(b=>b.date).sort(byDateDesc).slice(0,6);
+ h+=`<div><h2>Derniers livres lus</h2><div class="lbox">${last.map(b=>`<div class="lrow"><span>${esc(b.titre)}</span><em>${esc(fmtDate(b.date,b.approx))}</em></div>`).join('')||'<p class="lnote">Coche un livre pour le voir ici.</p>'}</div></div></div>`;
+ return h;
+}
+function bookRow(b){
+ return `<div class="brow${b.lu?' lu':''}" data-b="${esc(b.id)}"><button class="bchk" data-act="btog" aria-label="${b.lu?'Lu, toucher pour remettre à lire':'À lire, toucher pour marquer comme lu'}"></button><button class="bt" data-act="bmenu"><b>${esc(b.titre||'Sans titre')}</b><small>${esc([b.auteur,catOf(b),fmtOf(b),b.note].filter(Boolean).join(' · '))}</small></button>${b.lu?`<button class="bdate${b.date?'':' none'}" data-act="bdate">${b.date?esc(fmtDate(b.date,b.approx)):'+ date'}</button>`:''}</div>`;
+}
+function lecList(){
+ const v=S.lv;let list=livres();
+ if(v==='alire')list=list.filter(b=>!b.lu).sort((a,b)=>(a.ordre??0)-(b.ordre??0));
+ else if(v==='lus'){list=list.filter(b=>b.lu);if(S.lyr==='none')list=list.filter(b=>!b.date);else if(S.lyr)list=list.filter(b=>String(ryOf(b.date))===S.lyr);list.sort(byDateDesc)}
+ else list.sort((a,b)=>(a.lu-b.lu)||byDateDesc(a,b));
+ list=lecFilter(list);
+ const catOpts=`<option value="">Toutes les catégories</option>${cats().map(([c])=>`<option${S.lcat===c?' selected':''}>${esc(c)}</option>`).join('')}`;
+ let h=`<div class="lfil"><select data-f="lcat" aria-label="Catégorie">${catOpts}</select>`;
+ if(v==='lus'){const ys=[...new Set(livres().filter(b=>b.lu&&b.date).map(b=>ryOf(b.date)))].sort((a,b)=>b-a);
+  h+=`<select data-f="lyr" aria-label="Année de lecture"><option value="">Toutes les années</option>${ys.map(y=>`<option value="${y}"${S.lyr===String(y)?' selected':''}>${ryLbl(y)} (du 23/07/${y} au 22/07/${y+1})</option>`).join('')}<option value="none"${S.lyr==='none'?' selected':''}>Sans date</option></select>`}
+ h+=`<span class="lcount">${list.length} livre${list.length>1?'s':''}</span><button class="lbtn" data-act="lexport">Exporter en Excel</button></div>`;
+ if(v!=='lus')h+=`<form class="add ladd"><input name="n" placeholder="+ Ajouter un livre : titre, autrice" aria-label="Nouveau livre" autocomplete="off"><button>Ajouter</button></form>`;
+ h+=list.length?`<div class="blist">${list.map(bookRow).join('')}</div>`:`<div class="empty"><p>${S.q||S.lcat||S.lyr?'Aucun livre ne correspond.':v==='lus'?'Aucun livre lu pour l’instant.':'Rien à lire pour l’instant.'}</p></div>`;
+ return h;
+}
+function lecHome(){
+ const all=livres(),lu=all.filter(b=>b.lu).length,now=ryOf(isoToday()),cur=all.filter(b=>b.lu&&ryOf(b.date)===now).length;
+ return `<button class="sem" data-act="openlec" style="--acc:${LCOL}"><h4>KPIs lecture</h4><p>${S.loaded.l?`${lu} livres lus · ${all.length-lu} à lire`:'Chargement…'}</p>${S.loaded.l&&all.length?`<p style="margin:0">Cette année : <b style="color:var(--ink)">${cur}</b> depuis le 23 juillet</p>`:''}</button>`;
+}
+function renderLecture(){
+ $('#back').hidden=false;$('#tabs').hidden=false;$('#back').textContent='‹ Accueil';$('#tools').hidden=false;$('#tools').classList.add('lec');$('#q').placeholder='Rechercher un livre, une autrice…';$('#title').textContent='KPIs lecture';
+ lecTabs();
+ const v=$('#view');
+ if(!S.loaded.l){v.innerHTML=`<div class="empty"><p>Chargement de tes livres…</p></div>`;return}
+ const keep=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('form.ladd');
+ v.innerHTML=(S.lv==='all'&&!S.q.trim())?lecOverview():lecList();
+ if(keep){const f=v.querySelector('form.ladd input');if(f)f.focus()}
+}
+const lb=id=>S.livres.get(id);
+const upd=(id,d)=>w(S.db.update('livres',id,d));
+function bookToggle(id){
+ const b=lb(id);if(!b)return;const prev={lu:!!b.lu,date:b.date||null,approx:!!b.approx};
+ if(b.lu){upd(id,{lu:false,date:null,approx:false});toast('« '+b.titre+' » remis à lire',()=>upd(id,prev))}
+ else{upd(id,{lu:true,date:isoToday(),approx:false});party();toast('« '+b.titre+' » lu le '+fmtDate(isoToday()),()=>upd(id,prev))}
+}
+function parseDate(s){
+ s=String(s).trim();let m=s.match(/^(\d{1,2})[\/.\- ](\d{1,2})[\/.\- ](\d{2,4})$/);
+ if(m){let [_,d,mo,y]=m.map(Number);if(y<100)y+=2000;const dt=new Date(y,mo-1,d);if(dt.getMonth()===mo-1&&dt.getDate()===d)return y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
+ return null;
+}
+function bookDate(b,id){
+ const bk=lb(id);if(!bk)return;const cur=bk.date?bk.date.split('-').reverse().join('/'):'';
+ const go=()=>ask('Date de lecture (jj/mm/aaaa)',cur,v=>{const d=parseDate(v);if(!d){toast('Date non reconnue, écris par exemple 12/03/2025',()=>{});return}upd(id,{date:d,approx:false})});
+ if(!bk.date)return go();
+ menu(b,[{label:'Modifier la date…',on:go},{label:"Aujourd'hui",on:()=>upd(id,{date:isoToday(),approx:false})},{label:'Retirer la date',on:()=>{const p={date:bk.date,approx:!!bk.approx};upd(id,{date:null,approx:false});toast('Date retirée',()=>upd(id,p))}}],fmtDate(bk.date,bk.approx)+(bk.approx?' (estimée)':''));
+}
+function bookMenu(b,id){
+ const bk=lb(id);if(!bk)return;
+ const catMenu=()=>menu(b,[...cats().map(([c,o])=>({label:(catOf(bk)===c?'✓ ':'')+c,on:()=>upd(id,{cat:o.cat,sub:o.sub})})),{label:'Nouvelle catégorie…',on:()=>ask('Nom de la catégorie','',v=>upd(id,{cat:v,sub:''}))}],'Catégorie');
+ menu(b,[
+  {label:bk.lu?'Remettre à lire':'Marquer comme lu',on:()=>bookToggle(id)},
+  ...(bk.lu?[{label:'Date de lecture…',on:()=>bookDate(b,id)}]:[]),
+  {label:'Modifier le titre…',on:()=>ask('Titre',bk.titre||'',v=>upd(id,{titre:v}))},
+  {label:'Modifier l’autrice ou l’auteur…',on:()=>ask('Autrice ou auteur',bk.auteur||'',v=>upd(id,{auteur:v}))},
+  {label:'Changer de catégorie…',on:catMenu},
+  {label:'Format, note…',on:()=>ask('Format et note (ex. N ; P · drame psycho 2)',[bk.format,bk.note].filter(Boolean).join(' · '),v=>{const [f,...n]=v.split('·');upd(id,{format:f.trim(),note:n.join('·').trim()})})},
+  {label:'Supprimer',danger:true,on:()=>{const d=clean(bk);w(S.db.del('livres',id));toast('« '+(bk.titre||'Livre')+' » supprimé',()=>w(S.db.set('livres',id,d)))}}
+ ],bk.titre);
+}
+function addBook(v){
+ let titre=v,auteur='';const m=v.match(/^(.*),\s*([^,]+)$/);if(m){titre=m[1].trim();auteur=m[2].trim()}
+ const c=S.lcat?cats().find(([k])=>k===S.lcat):null;const min=Math.min(0,...livres().map(b=>b.ordre??0));
+ w(S.db.set('livres',S.db.newId('livres'),{titre,auteur,format:'',note:'',cat:c?c[1].cat:'',sub:c?c[1].sub:'',serie:'',lu:false,date:null,approx:false,ordre:min-1}));
+ toast('« '+titre+' » ajouté à ta liste'+(c?'':' (catégorie à choisir dans son menu)'),()=>{});
+}
+// Excel export: a small .xlsx (zip, stored) built in the browser, nothing leaves the phone.
+function crcTable(){const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t}
+function zipStore(files){
+ const T=crcTable(),enc=new TextEncoder(),parts=[],cen=[];let off=0;
+ const crc=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=T[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+ for(const [name,txt] of files){const nb=enc.encode(name),db=enc.encode(txt),c=crc(db);
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint32(14,c,true);h.setUint32(18,db.length,true);h.setUint32(22,db.length,true);h.setUint16(26,nb.length,true);
+  parts.push(new Uint8Array(h.buffer),nb,db);
+  const e=new DataView(new ArrayBuffer(46));e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint16(8,0x0800,true);e.setUint32(16,c,true);e.setUint32(20,db.length,true);e.setUint32(24,db.length,true);e.setUint16(28,nb.length,true);e.setUint32(42,off,true);
+  cen.push(new Uint8Array(e.buffer),nb);off+=30+nb.length+db.length}
+ const cs=cen.reduce((a,b)=>a+b.length,0),end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,cs,true);end.setUint32(16,off,true);
+ return new Blob([...parts,...cen,new Uint8Array(end.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function xlsxBlob(rows){
+ const x=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'');
+ const col=i=>String.fromCharCode(65+i);
+ const serial=iso=>{const [y,m,d]=iso.split('-').map(Number);return Math.round((Date.UTC(y,m-1,d)-Date.UTC(1899,11,30))/864e5)};
+ const sheet=rows.map((r,ri)=>`<row r="${ri+1}">${r.map((v,ci)=>{const ref=col(ci)+(ri+1);
+  if(v&&typeof v==='object'&&v.date)return `<c r="${ref}" s="1"><v>${serial(v.date)}</v></c>`;
+  if(v===''||v==null)return '';return `<c r="${ref}" t="inlineStr"${ri===0?' s="2"':''}><is><t xml:space="preserve">${x(v)}</t></is></c>`}).join('')}</row>`).join('');
+ const W=[46,26,26,8,16,16];
+ const files=[
+  ['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+  ['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+  ['xl/workbook.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Livres" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+  ['xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+  ['xl/styles.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf/><xf numFmtId="164" applyNumberFormat="1"/><xf fontId="1" applyFont="1"/></cellXfs></styleSheet>'],
+  ['xl/worksheets/sheet1.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${W.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${sheet}</sheetData><autoFilter ref="A1:F${rows.length}"/></worksheet>`]];
+ return zipStore(files);
+}
+function lecExport(){
+ const list=livres().sort((a,b)=>(b.lu-a.lu)||byDateDesc(a,b));
+ const rows=[['Livre','Autrice / auteur','Catégorie','Lu','Date de lecture','Date estimée']]
+  .concat(list.map(b=>[b.titre||'',b.auteur||'',catOf(b),b.lu?'Oui':'Non',b.lu&&b.date?{date:b.date}:'',b.lu&&b.date&&b.approx?'Oui':'']));
+ const name='mes-livres-'+isoToday()+'.xlsx';
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(xlsxBlob(rows));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('Fichier « '+name+' » téléchargé',()=>{})}
+ catch(e){console.error(e);toast("L'export n'est pas possible ici",()=>{})}
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,r=b.closest('[data-b]'),id=r&&r.dataset.b;
+ if(a==='openlec'){S.sem=LEC;S.lv=LS.get('lv','all');S.q='';$('#q').value='';render();scrollTo({top:0})}
+ else if(a==='lview'){S.lv=b.dataset.v;LS.set('lv',S.lv);S.q='';$('#q').value='';render();scrollTo({top:0})}
+ else if(a==='btog')bookToggle(id);
+ else if(a==='bmenu')bookMenu(b,id);
+ else if(a==='bdate')bookDate(b,id);
+ else if(a==='lexport')lecExport();
+});
+document.addEventListener('change',e=>{const f=e.target.dataset&&e.target.dataset.f;if(f==='lcat'){S.lcat=e.target.value;render()}else if(f==='lyr'){S.lyr=e.target.value;render()}});
+document.addEventListener('submit',e=>{const fm=e.target.closest('form.ladd');if(!fm)return;e.preventDefault();const i=fm.querySelector('input');const v=i.value.trim();if(!v||!S.db)return;i.value='';addBook(v)});
+
 render();
 (async()=>{
  if(window.claude&&window.claude.use){const store=await claudeStore();if(store){start(store);return}}
