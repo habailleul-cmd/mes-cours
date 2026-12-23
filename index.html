@@ -365,9 +365,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();$('#cfg
 // <input switch> gives a haptic tick there (iOS 18+); elsewhere navigator.vibrate is used.
 function buzz(){
  if(navigator.vibrate){navigator.vibrate([30,60,30]);return}
- let l=document.getElementById('hapt');
- if(!l){l=document.createElement('label');l.id='hapt';l.hidden=true;l.innerHTML='<input type="checkbox" switch>';document.body.append(l)}
- l.click();setTimeout(()=>l.click(),120);
+ // must run inside the tap itself; a label kept out of the page (in <head>) still triggers it
+ const l=document.createElement('label');l.ariaHidden='true';l.innerHTML='<input type="checkbox" switch>';
+ document.head.append(l);l.click();l.remove();
 }
 function party(){
  try{buzz()}catch(e){}
