@@ -147,7 +147,7 @@ h2{font-size:22px;margin:28px 0 10px;line-height:1.2}
 .bkw{margin:-6px 0 0!important;color:#c26a00!important;font-size:13px!important}
 .bksug{display:flex;flex-wrap:wrap;gap:6px;margin-top:-6px}.bksug:empty{display:none}.bksug button{min-height:36px;border-radius:18px;border:1px solid #a25ddc;background:none;color:var(--ink);font-weight:600;padding:0 12px}.bksug small{color:var(--mute);font-weight:400}
 .bkf{display:flex;gap:8px;flex-wrap:wrap}.bkf button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600}.bkf button[aria-pressed=true]{background:#a25ddc;border-color:#a25ddc;color:#fff}
-.bkread{justify-content:flex-start}.bks .pri{background:#a25ddc;border-color:#a25ddc;color:#fff}
+.bkread{justify-content:flex-start}.bkq{display:grid;grid-template-columns:1fr 1fr}#bk .bklink{all:unset;cursor:pointer;color:var(--mute);font-size:14px;text-decoration:underline;align-self:flex-start;padding:4px 0}#bk .pri{background:#a25ddc;border-color:#a25ddc;color:#fff}
 .bkb{display:flex;gap:8px;justify-content:flex-end}.bkb button{min-height:44px;padding:0 16px}
 .lacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.pri.ladd{background:#a25ddc}
 .lfil+.pri.ladd{margin:0 0 12px}
@@ -428,7 +428,7 @@ function party(){
   if(p<1)requestAnimationFrame(f);else cv.remove()})(t0);
 }
 let tt=null;
-function toast(msg,undo){const t=$('#toast');$('#tmsg').textContent=msg;t.hidden=false;$('#tundo').onclick=()=>{t.hidden=true;clearTimeout(tt);undo()};clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,7000)}
+function toast(msg,undo,label){const t=$('#toast');$('#tmsg').textContent=msg;$('#tundo').textContent=label||'Annuler';t.hidden=false;$('#tundo').onclick=()=>{t.hidden=true;clearTimeout(tt);undo()};clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,7000)}
 
 // ---------- actions ----------
 const clean=o=>{const c={...o};delete c.id;return c};
@@ -688,7 +688,7 @@ function pickImport(){
 const verified=u=>!!u&&(u.emailVerified||u.providerData.some(p=>p.providerId==='google.com'));
 const hasPw=()=>!!(S.user&&S.user.providerData.some(p=>p.providerId==='password'));
 const isOwner=()=>!!(S.user&&S.user.email===OWNER);
-const APPV='17 · 24 déc.';
+const APPV='18 · 24 déc.';
 function acctBar(){
  const canImport=S.db&&(isOwner()||S.db.kind==='claude'||!S.cours.size);
  return `<div class="acct"><div><h3>Mon compte</h3><p>${S.user?esc(S.user.email):'Version Claude'}</p><p class="appv">Version ${APPV}</p></div><div class="btns"><button data-act="export">Exporter mes données</button>${canImport?'<button data-act="import">Importer un fichier</button>':''}<button data-act="fx">Fonctions</button>${isOwner()?'<button data-act="access">Qui a accès</button>':''}${S.user&&!hasPw()?'<button data-act="setpw">Créer un mot de passe pour l’app</button>':''}${S.user?'<button data-act="logout">Se déconnecter</button>':''}</div>${S.user&&!hasPw()?'<p class="acnote">Dans l’app installée sur l’écran d’accueil ou le Dock, la connexion Google est souvent bloquée par Apple. Crée un mot de passe ici, puis connecte-toi dans l’app avec ton adresse e-mail et ce mot de passe.</p>':''}</div>`;
@@ -871,19 +871,37 @@ const upd=(id,d)=>w(S.db.update('livres',id,d));
 function bookToggle(id){
  const b=lb(id);if(!b)return;const prev={lu:!!b.lu,date:b.date||null,approx:!!b.approx};
  if(b.lu){upd(id,{lu:false,date:null,approx:false});toast('« '+b.titre+' » remis à lire',()=>upd(id,prev))}
- else{upd(id,{lu:true,date:isoToday(),approx:false});party();toast('« '+b.titre+' » lu le '+fmtDate(isoToday()),()=>upd(id,prev))}
+ else{upd(id,{lu:true,date:isoToday(),approx:false});party();toast('« '+b.titre+' » lu aujourd’hui',()=>dateSheet(id),'Changer la date')}
 }
 function parseDate(s){
  s=String(s).trim();let m=s.match(/^(\d{1,2})[\/.\- ](\d{1,2})[\/.\- ](\d{2,4})$/);
  if(m){let [_,d,mo,y]=m.map(Number);if(y<100)y+=2000;const dt=new Date(y,mo-1,d);if(dt.getMonth()===mo-1&&dt.getDate()===d)return y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
  return null;
 }
-function bookDate(b,id){
- const bk=lb(id);if(!bk)return;const cur=bk.date?bk.date.split('-').reverse().join('/'):'';
- const go=()=>ask('Date de lecture (jj/mm/aaaa)',cur,v=>{const d=parseDate(v);if(!d){toast('Date non reconnue, écris par exemple 12/03/2025',()=>{});return}upd(id,{date:d,approx:false})});
- if(!bk.date)return go();
- menu(b,[{label:'Modifier la date…',on:go},{label:"Aujourd'hui",on:()=>upd(id,{date:isoToday(),approx:false})},{label:'Retirer la date',on:()=>{const p={date:bk.date,approx:!!bk.approx};upd(id,{date:null,approx:false});toast('Date retirée',()=>upd(id,p))}}],fmtDate(bk.date,bk.approx)+(bk.approx?' (estimée)':''));
+function bookDate(b,id){dateSheet(id)}
+// Pick the reading date: a native date field plus quick picks (today, yesterday…), no future dates.
+const isoAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function dateSheet(id){
+ const bk=lb(id);if(!bk)return;const el=$('#bk');BK={id,date:true};
+ const quick=[[0,"Aujourd’hui"],[1,'Hier'],[2,'Avant-hier'],[7,'Il y a 1 semaine']];
+ el.innerHTML=`<form class="sheet bks" id="bkd"><h2>Date de lecture</h2><p style="margin:0">${esc(bk.titre)}</p>
+<label class="bkl">Lu le<input type="date" name="d" value="${esc(bk.date||isoToday())}" max="${isoToday()}" required></label>
+<div class="bkf bkq">${quick.map(([n,l])=>`<button type="button" data-ago="${n}">${l}</button>`).join('')}</div>
+${bk.date&&bk.approx?'<p class="lnote" style="margin:0">Cette date était estimée d’après ta note.</p>':''}
+${bk.date?'<button type="button" class="bklink" data-bk="nodate">Retirer la date (garder le livre comme lu)</button>':''}<div class="bkb"><button type="button" data-bk="close">Annuler</button><button class="pri">Enregistrer</button></div></form>`;
+ el.hidden=false;
 }
+document.addEventListener('click',e=>{
+ const f=e.target.closest('#bkd');if(!f)return;const t=e.target.closest('[data-ago],[data-bk="nodate"]');if(!t)return;
+ if(t.dataset.ago!=null){f.d.value=isoAgo(+t.dataset.ago);f.querySelectorAll('[data-ago]').forEach(x=>x.setAttribute('aria-pressed',x===t))}
+ else{const id=BK.id,bk=lb(id),p={date:bk.date,approx:!!bk.approx};upd(id,{date:null,approx:false});$('#bk').hidden=true;BK=null;toast('Date retirée',()=>upd(id,p))}
+});
+document.addEventListener('submit',e=>{
+ const f=e.target.closest('#bkd');if(!f)return;e.preventDefault();if(!BK)return;
+ const d=f.d.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d>isoToday()){f.d.focus();return}
+ upd(BK.id,{date:d,approx:false});toast('Lu le '+fmtDate(d),()=>{});$('#bk').hidden=true;BK=null;
+});
+
 function bookMenu(b,id){
  const bk=lb(id);if(!bk)return;
  menu(b,[
@@ -911,7 +929,7 @@ function bookForm(id){
 <label class="bkl">Catégorie<select name="c">${cats().filter(([c])=>c!=='Sans catégorie').map(([c])=>`<option${c===cur?' selected':''}>${esc(c)}</option>`).join('')}<option value="__new">+ Nouvelle catégorie…</option></select></label>
 <label class="bkl" id="bknewl" hidden>Nom de la nouvelle catégorie<input name="nc" placeholder="Ex. Romance · Comédie romantique"></label>
 <div class="bkl">Format<div class="bkf">${FMTS.map(([k,l])=>`<button type="button" data-fmt="${k}" aria-pressed="${BK.fmt.has(k)}">${l}</button>`).join('')}</div></div>
-${b?`<label class="bkl">Note (facultatif)<input name="n" value="${esc(b.note||'')}" placeholder="Ex. drame psycho 2"></label>`:`<label class="keep bkread"><input type="checkbox" name="lu"> Je l’ai déjà lu (date d’aujourd’hui)</label>`}
+${b?`<label class="bkl">Note (facultatif)<input name="n" value="${esc(b.note||'')}" placeholder="Ex. drame psycho 2"></label>`:`<label class="keep bkread"><input type="checkbox" name="lu"> Je l’ai déjà lu</label><label class="bkl" id="bkdl" hidden>Lu le<input type="date" name="ld" value="${isoToday()}" max="${isoToday()}"></label>`}
 <div class="bkb"><button type="button" data-bk="close">Annuler</button><button class="pri">${b?'Enregistrer':'Ajouter'}</button></div></form>`;
  el.hidden=false;
  const fm=$('#bkf');if(!fm.c.querySelector('option[selected]')&&fm.c.options.length>1)fm.c.selectedIndex=0;
@@ -927,7 +945,7 @@ function bkSug(){
 }
 function bkDup(){const fm=$('#bkf');if(!fm)return;const q=norm(fm.t.value),p=$('#bkdup');const d=q&&livres().find(x=>x.id!==BK.id&&norm(x.titre)===q);p.hidden=!d;if(d)p.textContent='Déjà dans ta liste'+(d.lu?' (lu)':' (à lire)')+(d.auteur?' : '+d.auteur:'')+'.'}
 document.addEventListener('input',e=>{if(!e.target.closest('#bkf'))return;if(e.target.name==='a')bkSug();if(e.target.name==='t')bkDup()});
-document.addEventListener('change',e=>{if(e.target.closest('#bkf')&&e.target.name==='c'){const n=e.target.value==='__new';$('#bknewl').hidden=!n;if(n)$('#bkf').nc.focus()}});
+document.addEventListener('change',e=>{if(e.target.closest('#bkf')&&e.target.name==='lu'){$('#bkdl').hidden=!e.target.checked}if(e.target.closest('#bkf')&&e.target.name==='c'){const n=e.target.value==='__new';$('#bknewl').hidden=!n;if(n)$('#bkf').nc.focus()}});
 document.addEventListener('click',e=>{
  if(!e.target.closest('#bk'))return;
  const t=e.target.closest('[data-fmt],[data-au],[data-bk]');
@@ -947,8 +965,8 @@ document.addEventListener('submit',e=>{
  const format=FMTS.map(x=>x[0]).filter(k=>BK.fmt.has(k)).join(' ; ');
  if(BK.id){const old=lb(BK.id);const keep=(old.format||'').split(/[;,]/).map(s=>s.trim()).filter(s=>s&&!['P','N','W'].includes(s));
   upd(BK.id,{titre,auteur,cat,sub,format:[format,...keep].filter(Boolean).join(' ; '),note:fm.n?fm.n.value.trim():old.note||''});toast('« '+titre+' » modifié',()=>{})}
- else{const lu=fm.lu&&fm.lu.checked;const min=Math.min(0,...livres().map(b=>b.ordre??0));
-  w(S.db.set('livres',S.db.newId('livres'),{titre,auteur,format,note:'',cat,sub,serie:'',lu,date:lu?isoToday():null,approx:false,ordre:min-1}));
+ else{const lu=fm.lu&&fm.lu.checked;const ld=lu&&/^\d{4}-\d{2}-\d{2}$/.test(fm.ld.value)&&fm.ld.value<=isoToday()?fm.ld.value:isoToday();const min=Math.min(0,...livres().map(b=>b.ordre??0));
+  w(S.db.set('livres',S.db.newId('livres'),{titre,auteur,format,note:'',cat,sub,serie:'',lu,date:lu?ld:null,approx:false,ordre:min-1}));
   if(lu)party();toast('« '+titre+' » ajouté'+(lu?' à tes livres lus':' à ta liste à lire'),()=>{})}
  $('#bk').hidden=true;BK=null;
 });
