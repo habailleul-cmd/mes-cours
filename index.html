@@ -420,6 +420,21 @@ function ueMenu(b,id){
   {label:`Supprimer l'UE (${n} cours)`,danger:true,on:()=>menu(b,[{label:'Oui, supprimer',danger:true,on:()=>delUe(id)},{label:'Non, garder',on:()=>{}}],'Supprimer '+(u.court||u.nom)+' ?')}
  ]);
 }
+// Bulk-attach document links: rows [ueKey, "CM3 optional hint", url]. Dry run unless apply is true.
+window.mesCoursLinks=async(rows,apply)=>{
+ const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const out=[];
+ for(const [ue,lab,url] of rows){
+  const k=norm(ue);const cs=[...S.cours.values()].filter(c=>(c.sem||'s5')==='s5'&&(norm(c.nom).startsWith(k)||norm(c.court).startsWith(k)||norm(c.nom).includes(k)));
+  const [code,...hint]=lab.split(' ');
+  let its=[...S.items.values()].filter(i=>cs.some(c=>c.id===i.cours)&&shortName(i.nom)===code.toUpperCase());
+  if(its.length>1&&hint.length)its=its.filter(i=>norm(i.nom).includes(norm(hint.join(' '))));
+  if(its.length!==1){out.push('?? '+ue+' '+lab+' -> '+its.length+' cours');continue}
+  out.push('ok '+ue+' '+lab+' -> '+its[0].nom.slice(0,50));
+  if(apply&&its[0].lien!==url)await S.db.update('items',its[0].id,{lien:url});
+ }
+ return out.join('\n');
+};
 // Tapping a course title: open its document, set the link, or rename.
 function nameMenu(b,id){
  const it=S.items.get(id);if(!it)return;
