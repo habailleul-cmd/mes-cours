@@ -361,7 +361,16 @@ $('#veil').addEventListener('click',closeMenu);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();$('#cfg').hidden=true}});
 
 // ---------- confetti ----------
+// Light buzz with the confetti. iPhone Safari has no vibrate(), but tapping the label of a
+// <input switch> gives a haptic tick there (iOS 18+); elsewhere navigator.vibrate is used.
+function buzz(){
+ if(navigator.vibrate){navigator.vibrate([30,60,30]);return}
+ let l=document.getElementById('hapt');
+ if(!l){l=document.createElement('label');l.id='hapt';l.hidden=true;l.innerHTML='<input type="checkbox" switch>';document.body.append(l)}
+ l.click();setTimeout(()=>l.click(),120);
+}
 function party(){
+ try{buzz()}catch(e){}
  const cv=document.createElement('canvas');cv.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50';document.body.appendChild(cv);
  const W=cv.width=innerWidth*devicePixelRatio,H=cv.height=innerHeight*devicePixelRatio,x=cv.getContext('2d'),d=devicePixelRatio;
  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
