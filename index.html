@@ -61,6 +61,11 @@ th:first-child{text-align:start;padding-inline-start:14px}
 td{border-bottom:1px solid var(--line);border-inline-end:1px solid var(--line);padding:0;height:42px;vertical-align:middle;background:var(--card)}
 td.nm{border-inline-start:6px solid var(--c)}
 th.nm{border-inline-start:6px solid var(--c);border-start-start-radius:6px}
+.nmw{display:flex;align-items:center;height:41px}
+.nmb{all:unset;flex:1;min-width:0;height:100%;padding:0 8px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.nmb:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.doc{flex:none;display:grid;place-items:center;width:30px;height:30px;margin-inline-end:6px;border-radius:6px;background:#4285f4;color:#fff}
+.doc:hover{filter:brightness(1.1)}
 .grp{position:relative}
 .pin{position:absolute;left:0;top:0;width:64px;pointer-events:none}
 .pin>button{all:unset;pointer-events:auto;position:absolute;left:0;width:64px;box-sizing:border-box;display:flex;align-items:center;padding-inline-start:8px;font-size:13px;font-weight:700;background:var(--card);border-inline-start:6px solid var(--c);border-bottom:1px solid var(--line);border-inline-end:1px solid var(--line);box-shadow:4px 0 8px rgba(0,0,0,.25);cursor:pointer;white-space:nowrap;overflow:hidden}
@@ -242,7 +247,8 @@ function cell(i,c){
  if(c.type==='number')return `<td class="num" data-l="${l}"><input type="text" inputmode="decimal" data-f="v" data-t="n" data-c="${esc(c.id)}" value="${typeof v==='number'?v:''}" aria-label="${l}"></td>`;
  return `<td data-l="${l}"><input data-f="v" data-c="${esc(c.id)}" value="${esc(v)}" aria-label="${l}"></td>`;
 }
-const row=(i,cols)=>`<tr data-i="${esc(i.id)}"><td class="nm" data-l="Intitulé"><input data-f="name" value="${esc(i.nom)}" aria-label="Intitulé du cours"></td>${cols.map(c=>cell(i,c)).join('')}<td class="x"><button data-act="del" aria-label="Supprimer">×</button></td></tr>`;
+const DOCIC='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V9h5.5zM8 13h8v1.6H8zm0 3.4h8V18H8z"/></svg>';
+const row=(i,cols)=>`<tr data-i="${esc(i.id)}"><td class="nm" data-l="Intitulé"><div class="nmw"><button class="nmb" data-act="nmmenu" title="${esc(i.nom)}">${esc(i.nom)}</button>${i.lien?`<a class="doc" href="${esc(i.lien)}" target="_blank" rel="noopener" aria-label="Ouvrir le document du cours" title="Ouvrir le document">${DOCIC}</a>`:''}</div></td>${cols.map(c=>cell(i,c)).join('')}<td class="x"><button data-act="del" aria-label="Supprimer">×</button></td></tr>`;
 function sumRow(its,cols){
  return `<tr class="sum"><td class="nm"></td>${cols.map(c=>{
   if(c.type==='status')return `<td data-l="${esc(c.label)}">${its.length?`<div class="bar">${bar(its,c)}</div>`:''}</td>`;
@@ -317,8 +323,8 @@ function pinUpd(s){
  if(!on){if(p)p.hidden=true;return}
  if(!p){p=document.createElement('div');p.className='pin';s.after(p)}
  const top0=g.getBoundingClientRect().top;
- p.innerHTML=[...s.querySelectorAll('tr')].map(tr=>{const r=tr.getBoundingClientRect(),i=tr.querySelector('td.nm input'),hd=tr.querySelector('th');
-  return `<button type="button" class="${hd?'h':''}" style="top:${r.top-top0}px;height:${r.height}px" aria-label="Revenir aux intitulés">${hd?'':esc(shortName(i?i.value:''))}</button>`}).join('');
+ p.innerHTML=[...s.querySelectorAll('tr')].map(tr=>{const r=tr.getBoundingClientRect(),i=tr.querySelector('td.nm .nmb'),hd=tr.querySelector('th');
+  return `<button type="button" class="${hd?'h':''}" style="top:${r.top-top0}px;height:${r.height}px" aria-label="Revenir aux intitulés">${hd?'':esc(shortName(i?i.textContent:''))}</button>`}).join('');
  p.hidden=false;
 }
 document.addEventListener('scroll',e=>{const s=e.target;if(s.classList&&s.classList.contains('scroll'))pinUpd(s)},true);
@@ -414,6 +420,19 @@ function ueMenu(b,id){
   {label:`Supprimer l'UE (${n} cours)`,danger:true,on:()=>menu(b,[{label:'Oui, supprimer',danger:true,on:()=>delUe(id)},{label:'Non, garder',on:()=>{}}],'Supprimer '+(u.court||u.nom)+' ?')}
  ]);
 }
+// Tapping a course title: open its document, set the link, or rename.
+function nameMenu(b,id){
+ const it=S.items.get(id);if(!it)return;
+ const setLink=()=>ask('Lien du document (Google Docs…)',it.lien||'',v=>{
+  if(!/^https?:\/\//i.test(v)){toast("Ce n'est pas un lien (il doit commencer par https://)",()=>{});return}
+  w(S.db.update('items',id,{lien:v}))});
+ const items=[];
+ if(it.lien)items.push({label:'📄 Ouvrir le document',on:()=>window.open(it.lien,'_blank','noopener')});
+ items.push({label:it.lien?'Modifier le lien…':'🔗 Ajouter un lien Google Docs…',on:setLink});
+ if(it.lien)items.push({label:'Retirer le lien',on:()=>{const p=it.lien;w(S.db.update('items',id,{lien:null}));toast('Lien retiré',()=>w(S.db.update('items',id,{lien:p})))}});
+ items.push({label:'Renommer…',on:()=>ask('Intitulé du cours',it.nom,v=>w(S.db.update('items',id,{nom:v})))});
+ menu(b,items,it.nom);
+}
 function ask(title,val,cb,pw){
  const m=$('#menu');m.innerHTML=`<div class="h"></div><form id="rs" style="display:flex;gap:6px;padding:4px"><input id="rsi" style="flex:1;min-height:44px;border:1px solid var(--line);border-radius:6px;padding:0 8px;font-size:16px;background:var(--bg);color:var(--ink)"><button class="pri" style="min-height:44px">OK</button></form>`;
  m.querySelector('.h').textContent=title;m.hidden=false;$('#veil').hidden=false;const i=$('#rsi');if(pw){i.type='password';i.autocomplete='new-password'}i.value=val;i.focus();i.select();m.onclick=null;
@@ -454,6 +473,7 @@ document.addEventListener('click',e=>{
  else if(a==='pick'){const c=S.cols.find(c=>c.id===b.dataset.c),id=rowEl.dataset.i;if(!c)return;
   const prev=S.items.get(id)?.values?.[c.id]??null;const ch=v=>{if(prev===v)return;setVal(id,c.id,v);const o=c.opts.find(o=>o.id===v);if(o&&o.fini)party();toast(c.label+' : '+(o?o.label:'effacé'),()=>setVal(id,c.id,prev))};
   menu(b,[...c.opts.map(o=>({label:o.label,sw:o,on:()=>ch(o.id)})),{label:'Effacer',on:()=>ch(null)},{label:'Modifier les catégories…',on:()=>openCfg(c.id)}],c.label)}
+ else if(a==='nmmenu')nameMenu(b,rowEl.dataset.i);
  else if(a==='del')delItem(rowEl.dataset.i);
  else if(a==='uemenu')ueMenu(b,S.view);
  else if(a==='secmenu')secMenu(b,sec.dataset.g,sec.dataset.s);
