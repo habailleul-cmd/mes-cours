@@ -66,6 +66,7 @@ th.nm{border-inline-start:6px solid var(--c);border-start-start-radius:6px}
 .nmb:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 .doc{flex:none;display:grid;place-items:center;width:30px;height:30px;margin-inline-end:6px;border-radius:6px;background:#4285f4;color:#fff}
 .doc:hover{filter:brightness(1.1)}
+.doc.dir{background:#f2b33d;color:#3b2a00}
 .grp{position:relative}
 .pin{position:absolute;left:0;top:0;width:64px;pointer-events:none}
 .pin>button{all:unset;pointer-events:auto;position:absolute;left:0;width:64px;box-sizing:border-box;display:flex;align-items:center;padding-inline-start:8px;font-size:13px;font-weight:700;background:var(--card);border-inline-start:6px solid var(--c);border-bottom:1px solid var(--line);border-inline-end:1px solid var(--line);box-shadow:4px 0 8px rgba(0,0,0,.25);cursor:pointer;white-space:nowrap;overflow:hidden}
@@ -248,7 +249,9 @@ function cell(i,c){
  return `<td data-l="${l}"><input data-f="v" data-c="${esc(c.id)}" value="${esc(v)}" aria-label="${l}"></td>`;
 }
 const DOCIC='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V9h5.5zM8 13h8v1.6H8zm0 3.4h8V18H8z"/></svg>';
-const row=(i,cols)=>`<tr data-i="${esc(i.id)}"><td class="nm" data-l="Intitulé"><div class="nmw"><button class="nmb" data-act="nmmenu" title="${esc(i.nom)}">${esc(i.nom)}</button>${i.lien?`<a class="doc" href="${esc(i.lien)}" target="_blank" rel="noopener" aria-label="Ouvrir le document du cours" title="Ouvrir le document">${DOCIC}</a>`:''}</div></td>${cols.map(c=>cell(i,c)).join('')}<td class="x"><button data-act="del" aria-label="Supprimer">×</button></td></tr>`;
+const DIRIC='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M3 5.5A1.5 1.5 0 0 1 4.5 4h5l2 2.5h8A1.5 1.5 0 0 1 21 8v10.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></svg>';
+const isDir=u=>/\/folders\//.test(u||'');
+const row=(i,cols)=>`<tr data-i="${esc(i.id)}"><td class="nm" data-l="Intitulé"><div class="nmw"><button class="nmb" data-act="nmmenu" title="${esc(i.nom)}">${esc(i.nom)}</button>${i.lien?`<a class="doc${isDir(i.lien)?' dir':''}" href="${esc(i.lien)}" target="_blank" rel="noopener" aria-label="${isDir(i.lien)?'Ouvrir le dossier du cours':'Ouvrir le document du cours'}" title="${isDir(i.lien)?'Ouvrir le dossier':'Ouvrir le document'}">${isDir(i.lien)?DIRIC:DOCIC}</a>`:''}</div></td>${cols.map(c=>cell(i,c)).join('')}<td class="x"><button data-act="del" aria-label="Supprimer">×</button></td></tr>`;
 function sumRow(its,cols){
  return `<tr class="sum"><td class="nm"></td>${cols.map(c=>{
   if(c.type==='status')return `<td data-l="${esc(c.label)}">${its.length?`<div class="bar">${bar(its,c)}</div>`:''}</td>`;
@@ -426,6 +429,11 @@ window.mesCoursLinks=async(rows,apply)=>{
  const out=[];
  for(const [ue,lab,url] of rows){
   const k=norm(ue);const cs=[...S.cours.values()].filter(c=>(c.sem||'s5')==='s5'&&(norm(c.nom).startsWith(k)||norm(c.court).startsWith(k)||norm(c.nom).includes(k)));
+  if(lab[0]==='@'){ // whole section: every course of that CM/TD block that has no link yet
+   const its=[...S.items.values()].filter(i=>cs.some(c=>c.id===i.cours)&&i.sec===lab.slice(1)&&!i.lien);
+   out.push((cs.length===1?'ok ':'?? ')+ue+' '+lab+' -> '+its.map(i=>shortName(i.nom)).join(','));
+   if(apply&&cs.length===1)for(const i of its)await S.db.update('items',i.id,{lien:url});
+   continue}
   const [code,...hint]=lab.split(' ');
   let its=[...S.items.values()].filter(i=>cs.some(c=>c.id===i.cours)&&shortName(i.nom)===code.toUpperCase());
   if(its.length>1&&hint.length)its=its.filter(i=>norm(i.nom).includes(norm(hint.join(' '))));
@@ -442,7 +450,7 @@ function nameMenu(b,id){
   if(!/^https?:\/\//i.test(v)){toast("Ce n'est pas un lien (il doit commencer par https://)",()=>{});return}
   w(S.db.update('items',id,{lien:v}))});
  const items=[];
- if(it.lien)items.push({label:'📄 Ouvrir le document',on:()=>window.open(it.lien,'_blank','noopener')});
+ if(it.lien)items.push({label:isDir(it.lien)?'📁 Ouvrir le dossier':'📄 Ouvrir le document',on:()=>window.open(it.lien,'_blank','noopener')});
  items.push({label:it.lien?'Modifier le lien…':'🔗 Ajouter un lien Google Docs…',on:setLink});
  if(it.lien)items.push({label:'Retirer le lien',on:()=>{const p=it.lien;w(S.db.update('items',id,{lien:null}));toast('Lien retiré',()=>w(S.db.update('items',id,{lien:p})))}});
  items.push({label:'Renommer…',on:()=>ask('Intitulé du cours',it.nom,v=>w(S.db.update('items',id,{nom:v})))});
