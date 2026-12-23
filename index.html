@@ -140,7 +140,17 @@ h2{font-size:22px;margin:28px 0 10px;line-height:1.2}
 .hb{display:flex;flex-direction:column;gap:8px}.hbr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}.hbr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hbt{height:12px;border-radius:6px;background:var(--soft);display:flex;overflow:hidden}.hbt i{display:block;height:100%;background:#a25ddc}.hbt i.b{background:#a25ddc;opacity:.35}.hbr em{font-style:normal;font-weight:700;font-size:13px;white-space:nowrap}
 .lrow{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.lrow:last-child{border:0}.lrow em{font-style:normal;color:var(--mute);white-space:nowrap}
 .lfil{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 10px}.lfil select{font:inherit;min-height:44px;padding:0 10px;border-radius:8px;background:var(--card);color:var(--ink);border:1px solid var(--line);max-width:100%}.lcount{color:var(--mute);font-size:14px;margin-inline-end:auto}
-.ladd{--c:#a25ddc;margin:0 0 12px}
+#bk{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 8px 8px;overflow:auto}
+.bks{border-radius:16px;max-width:520px;display:flex;flex-direction:column;gap:12px}.bks h2{margin:0}
+.bkl{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--mute)}
+.bks input:not([type=checkbox]),.bks select{min-height:46px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 12px;font:inherit;font-size:16px;font-weight:400}
+.bkw{margin:-6px 0 0!important;color:#c26a00!important;font-size:13px!important}
+.bksug{display:flex;flex-wrap:wrap;gap:6px;margin-top:-6px}.bksug:empty{display:none}.bksug button{min-height:36px;border-radius:18px;border:1px solid #a25ddc;background:none;color:var(--ink);font-weight:600;padding:0 12px}.bksug small{color:var(--mute);font-weight:400}
+.bkf{display:flex;gap:8px;flex-wrap:wrap}.bkf button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600}.bkf button[aria-pressed=true]{background:#a25ddc;border-color:#a25ddc;color:#fff}
+.bkread{justify-content:flex-start}.bks .pri{background:#a25ddc;border-color:#a25ddc;color:#fff}
+.bkb{display:flex;gap:8px;justify-content:flex-end}.bkb button{min-height:44px;padding:0 16px}
+.lacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.pri.ladd{background:#a25ddc}
+.lfil+.pri.ladd{margin:0 0 12px}
 .blist{background:var(--card);border-radius:12px;overflow:hidden}
 .brow{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;border-bottom:1px solid var(--line);min-height:56px}.brow:last-child{border:0}
 .bchk{width:52px;height:56px;border:0;background:none;display:grid;place-items:center;padding:0}.bchk::before{content:'';width:24px;height:24px;border-radius:50%;border:2px solid var(--mute);box-sizing:border-box;display:grid;place-items:center;color:#fff;font-size:14px;font-weight:800}.brow.lu .bchk::before{content:'✓';background:#a25ddc;border-color:#a25ddc}
@@ -202,6 +212,7 @@ h2{font-size:22px;margin:28px 0 10px;line-height:1.2}
   <div class="foot"><button data-a="cancel">Annuler</button><button class="pri" data-a="save">Enregistrer</button></div>
  </div>
 </div>
+<div id="bk" hidden></div>
 <div id="toast" hidden><span id="tmsg"></span><button id="tundo">Annuler</button></div>
 <script>
 {
@@ -677,7 +688,7 @@ function pickImport(){
 const verified=u=>!!u&&(u.emailVerified||u.providerData.some(p=>p.providerId==='google.com'));
 const hasPw=()=>!!(S.user&&S.user.providerData.some(p=>p.providerId==='password'));
 const isOwner=()=>!!(S.user&&S.user.email===OWNER);
-const APPV='16 · 24 déc.';
+const APPV='17 · 24 déc.';
 function acctBar(){
  const canImport=S.db&&(isOwner()||S.db.kind==='claude'||!S.cours.size);
  return `<div class="acct"><div><h3>Mon compte</h3><p>${S.user?esc(S.user.email):'Version Claude'}</p><p class="appv">Version ${APPV}</p></div><div class="btns"><button data-act="export">Exporter mes données</button>${canImport?'<button data-act="import">Importer un fichier</button>':''}<button data-act="fx">Fonctions</button>${isOwner()?'<button data-act="access">Qui a accès</button>':''}${S.user&&!hasPw()?'<button data-act="setpw">Créer un mot de passe pour l’app</button>':''}${S.user?'<button data-act="logout">Se déconnecter</button>':''}</div>${S.user&&!hasPw()?'<p class="acnote">Dans l’app installée sur l’écran d’accueil ou le Dock, la connexion Google est souvent bloquée par Apple. Crée un mot de passe ici, puis connecte-toi dans l’app avec ton adresse e-mail et ce mot de passe.</p>':''}</div>`;
@@ -781,7 +792,7 @@ const livres=()=>[...S.livres.values()];
 const catOf=b=>b.cat?(b.sub?b.cat+' · '+b.sub:b.cat):'Sans catégorie';
 const cats=()=>{const seen=new Map();for(const b of livres().sort((a,b)=>(a.ordre??0)-(b.ordre??0)))if(!seen.has(catOf(b)))seen.set(catOf(b),{cat:b.cat||'',sub:b.sub||''});return [...seen.entries()]};
 const byDateDesc=(a,b)=>String(b.date||'').localeCompare(String(a.date||''))||(a.ordre??0)-(b.ordre??0);
-const fmtOf=b=>{const f=String(b.format||'');const t=[];if(/\bN\b/.test(f))t.push('numérique');if(/\bP\b/.test(f))t.push('papier');if(/ipad/i.test(f))t.push('iPad');return t.join(' + ')};
+const fmtOf=b=>{const f=String(b.format||'');const t=[];if(/\bN\b/.test(f))t.push('liseuse');if(/\bP\b/.test(f))t.push('papier');if(/\bW\b/.test(f))t.push('Wattpad');if(/ipad/i.test(f))t.push('iPad');return t.join(' + ')};
 function lecFilter(list){
  const q=S.q.trim().toLowerCase();
  if(q)list=list.filter(b=>[b.titre,b.auteur,b.serie,catOf(b),b.note].some(v=>String(v||'').toLowerCase().includes(q)));
@@ -809,7 +820,7 @@ function lecOverview(){
  const prev=yrs.get(now-1)||[0,0],prevN=prev[0]+prev[1];
  const nodate=lus.filter(b=>!b.date).length,approx=lus.filter(b=>b.date&&b.approx).length;
  let h=`<div class="ovtop lks">${kpi(lus.length,'livres lus en tout')}${kpi(curN,'lus cette année','depuis le 23 juillet')}${kpi(pace.toLocaleString('fr-FR',{maximumFractionDigits:1}),'livres par mois','rythme de cette année')}${kpi(todo,'à lire')}</div>`;
- h+=`<button class="lbtn xl" data-act="lexport">Exporter en Excel</button>`;
+ h+=`<div class="lacts"><button class="pri ladd" data-act="badd">+ Ajouter un livre</button><button class="lbtn" data-act="lexport">Exporter en Excel</button></div>`;
  h+=`<h2>Par année de lecture</h2><div class="lbox">${vbars(ys.map(y=>[ryLbl(y),(yrs.get(y)||[0,0])[0],(yrs.get(y)||[0,0])[1]]),ys.indexOf(now))}<p class="lnote">Du 23 juillet au 22 juillet.${approx?` La partie claire est estimée d'après l'ordre de ta note (${approx} livres).`:''}${nodate?` ${nodate} livres lus n'ont pas de date.`:''}${prevN?` L'an dernier à la même date : ${lus.filter(b=>ryOf(b.date)===now-1&&b.date<=String(+isoToday().slice(0,4)-1)+isoToday().slice(4)).length} livres.`:''}</p></div>`;
  const months=[];const d0=new Date();for(let k=11;k>=0;k--){const d=new Date(d0.getFullYear(),d0.getMonth()-k,1);months.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))}
  h+=`<h2>Les 12 derniers mois</h2><div class="lbox">${vbars(months.map(m=>[MOIS[+m.slice(5)-1].replace('.',''),lus.filter(b=>b.date&&!b.approx&&b.date.startsWith(m)).length]),11)}</div>`;
@@ -838,7 +849,7 @@ function lecList(){
  if(v==='lus'){const ys=[...new Set(livres().filter(b=>b.lu&&b.date).map(b=>ryOf(b.date)))].sort((a,b)=>b-a);
   h+=`<select data-f="lyr" aria-label="Année de lecture"><option value="">Toutes les années</option>${ys.map(y=>`<option value="${y}"${S.lyr===String(y)?' selected':''}>${ryLbl(y)} (du 23/07/${y} au 22/07/${y+1})</option>`).join('')}<option value="none"${S.lyr==='none'?' selected':''}>Sans date</option></select>`}
  h+=`<span class="lcount">${list.length} livre${list.length>1?'s':''}</span><button class="lbtn" data-act="lexport">Exporter en Excel</button></div>`;
- if(v!=='lus')h+=`<form class="add ladd"><input name="n" placeholder="+ Ajouter un livre : titre, autrice" aria-label="Nouveau livre" autocomplete="off"><button>Ajouter</button></form>`;
+ h+=`<button class="pri ladd" data-act="badd">+ Ajouter un livre</button>`;
  h+=list.length?`<div class="blist">${list.map(bookRow).join('')}</div>`:`<div class="empty"><p>${S.q||S.lcat||S.lyr?'Aucun livre ne correspond.':v==='lus'?'Aucun livre lu pour l’instant.':'Rien à lire pour l’instant.'}</p></div>`;
  return h;
 }
@@ -875,23 +886,72 @@ function bookDate(b,id){
 }
 function bookMenu(b,id){
  const bk=lb(id);if(!bk)return;
- const catMenu=()=>menu(b,[...cats().map(([c,o])=>({label:(catOf(bk)===c?'✓ ':'')+c,on:()=>upd(id,{cat:o.cat,sub:o.sub})})),{label:'Nouvelle catégorie…',on:()=>ask('Nom de la catégorie','',v=>upd(id,{cat:v,sub:''}))}],'Catégorie');
  menu(b,[
   {label:bk.lu?'Remettre à lire':'Marquer comme lu',on:()=>bookToggle(id)},
   ...(bk.lu?[{label:'Date de lecture…',on:()=>bookDate(b,id)}]:[]),
-  {label:'Modifier le titre…',on:()=>ask('Titre',bk.titre||'',v=>upd(id,{titre:v}))},
-  {label:'Modifier l’autrice ou l’auteur…',on:()=>ask('Autrice ou auteur',bk.auteur||'',v=>upd(id,{auteur:v}))},
-  {label:'Changer de catégorie…',on:catMenu},
-  {label:'Format, note…',on:()=>ask('Format et note (ex. N ; P · drame psycho 2)',[bk.format,bk.note].filter(Boolean).join(' · '),v=>{const [f,...n]=v.split('·');upd(id,{format:f.trim(),note:n.join('·').trim()})})},
+  {label:'Modifier le livre…',on:()=>bookForm(id)},
   {label:'Supprimer',danger:true,on:()=>{const d=clean(bk);w(S.db.del('livres',id));toast('« '+(bk.titre||'Livre')+' » supprimé',()=>w(S.db.set('livres',id,d)))}}
  ],bk.titre);
 }
-function addBook(v){
- let titre=v,auteur='';const m=v.match(/^(.*),\s*([^,]+)$/);if(m){titre=m[1].trim();auteur=m[2].trim()}
- const c=S.lcat?cats().find(([k])=>k===S.lcat):null;const min=Math.min(0,...livres().map(b=>b.ordre??0));
- w(S.db.set('livres',S.db.newId('livres'),{titre,auteur,format:'',note:'',cat:c?c[1].cat:'',sub:c?c[1].sub:'',serie:'',lu:false,date:null,approx:false,ordre:min-1}));
- toast('« '+titre+' » ajouté à ta liste'+(c?'':' (catégorie à choisir dans son menu)'),()=>{});
+
+// Add / edit a book in a small sheet: title, author (matched to the spelling already used), category (or a new one), format, already read.
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’'`]/g,"'").replace(/[^a-z0-9']+/g,' ').trim();
+const authors=()=>{const m=new Map();for(const b of livres()){const a=(b.auteur||'').trim();if(!a)continue;const k=norm(a);const r=m.get(k)||{name:a,n:0};r.n++;m.set(k,r)}return [...m.values()].sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name,'fr'))};
+const FMTS=[['P','Papier'],['N','Liseuse'],['W','Wattpad']];
+let BK=null;
+function bookForm(id){
+ const b=id?lb(id):null;if(id&&!b)return;
+ const f=String(b?b.format||'':'');
+ const lastCat=LS.get('lastcat','');const cur=b?catOf(b):(S.lcat||lastCat);
+ BK={id,fmt:new Set(FMTS.map(x=>x[0]).filter(k=>new RegExp('\\b'+k+'\\b').test(f)))};
+ const el=$('#bk');
+ el.innerHTML=`<form class="sheet bks" id="bkf" autocomplete="off"><h2>${b?'Modifier le livre':'Ajouter un livre'}</h2>
+<label class="bkl">Titre<input name="t" required value="${esc(b?b.titre:'')}" placeholder="Titre du livre"></label><p class="bkw" id="bkdup" hidden></p>
+<label class="bkl">Autrice ou auteur<input name="a" value="${esc(b?b.auteur:'')}" placeholder="Commence à taper…"></label><div class="bksug" id="bksug"></div>
+<label class="bkl">Catégorie<select name="c">${cats().filter(([c])=>c!=='Sans catégorie').map(([c])=>`<option${c===cur?' selected':''}>${esc(c)}</option>`).join('')}<option value="__new">+ Nouvelle catégorie…</option></select></label>
+<label class="bkl" id="bknewl" hidden>Nom de la nouvelle catégorie<input name="nc" placeholder="Ex. Romance · Comédie romantique"></label>
+<div class="bkl">Format<div class="bkf">${FMTS.map(([k,l])=>`<button type="button" data-fmt="${k}" aria-pressed="${BK.fmt.has(k)}">${l}</button>`).join('')}</div></div>
+${b?`<label class="bkl">Note (facultatif)<input name="n" value="${esc(b.note||'')}" placeholder="Ex. drame psycho 2"></label>`:`<label class="keep bkread"><input type="checkbox" name="lu"> Je l’ai déjà lu (date d’aujourd’hui)</label>`}
+<div class="bkb"><button type="button" data-bk="close">Annuler</button><button class="pri">${b?'Enregistrer':'Ajouter'}</button></div></form>`;
+ el.hidden=false;
+ const fm=$('#bkf');if(!fm.c.querySelector('option[selected]')&&fm.c.options.length>1)fm.c.selectedIndex=0;
+ if(fm.c.options.length===1){fm.c.value='__new';$('#bknewl').hidden=false}
+ if(!b)setTimeout(()=>fm.t.focus(),60);
 }
+function bkSug(){
+ const fm=$('#bkf');if(!fm)return;const q=norm(fm.a.value),box=$('#bksug');
+ if(!q){box.innerHTML='';return}
+ const all=authors(),exact=all.find(a=>norm(a.name)===q);
+ const hits=all.filter(a=>norm(a.name)!==q&&(norm(a.name).includes(q)||q.split(' ').every(w=>norm(a.name).split(' ').some(x=>x.startsWith(w))))).slice(0,5);
+ box.innerHTML=(exact&&exact.name!==fm.a.value.trim()?`<button type="button" data-au="${esc(exact.name)}">Écrire « ${esc(exact.name)} »</button>`:'')+hits.map(a=>`<button type="button" data-au="${esc(a.name)}">${esc(a.name)} <small>${a.n} livre${a.n>1?'s':''}</small></button>`).join('');
+}
+function bkDup(){const fm=$('#bkf');if(!fm)return;const q=norm(fm.t.value),p=$('#bkdup');const d=q&&livres().find(x=>x.id!==BK.id&&norm(x.titre)===q);p.hidden=!d;if(d)p.textContent='Déjà dans ta liste'+(d.lu?' (lu)':' (à lire)')+(d.auteur?' : '+d.auteur:'')+'.'}
+document.addEventListener('input',e=>{if(!e.target.closest('#bkf'))return;if(e.target.name==='a')bkSug();if(e.target.name==='t')bkDup()});
+document.addEventListener('change',e=>{if(e.target.closest('#bkf')&&e.target.name==='c'){const n=e.target.value==='__new';$('#bknewl').hidden=!n;if(n)$('#bkf').nc.focus()}});
+document.addEventListener('click',e=>{
+ if(!e.target.closest('#bk'))return;
+ const t=e.target.closest('[data-fmt],[data-au],[data-bk]');
+ if(e.target.id==='bk'||t&&t.dataset.bk==='close'){$('#bk').hidden=true;BK=null;return}
+ if(!t)return;
+ if(t.dataset.fmt){const k=t.dataset.fmt;BK.fmt.has(k)?BK.fmt.delete(k):BK.fmt.add(k);t.setAttribute('aria-pressed',BK.fmt.has(k))}
+ else if(t.dataset.au!=null){$('#bkf').a.value=t.dataset.au;$('#bksug').innerHTML=''}
+});
+document.addEventListener('submit',e=>{
+ const fm=e.target.closest('#bkf');if(!fm)return;e.preventDefault();if(!S.db||!BK)return;
+ const titre=fm.t.value.trim();if(!titre){fm.t.focus();return}
+ let auteur=fm.a.value.trim();const ex=authors().find(a=>norm(a.name)===norm(auteur));if(ex)auteur=ex.name;
+ let cat='',sub='';
+ if(fm.c.value==='__new'){const v=fm.nc.value.trim();if(!v){fm.nc.focus();return}const [c,...s]=v.split('·');cat=c.trim();sub=s.join('·').trim()}
+ else{const o=cats().find(([k])=>k===fm.c.value);if(o){cat=o[1].cat;sub=o[1].sub}}
+ LS.set('lastcat',sub?cat+' · '+sub:cat);
+ const format=FMTS.map(x=>x[0]).filter(k=>BK.fmt.has(k)).join(' ; ');
+ if(BK.id){const old=lb(BK.id);const keep=(old.format||'').split(/[;,]/).map(s=>s.trim()).filter(s=>s&&!['P','N','W'].includes(s));
+  upd(BK.id,{titre,auteur,cat,sub,format:[format,...keep].filter(Boolean).join(' ; '),note:fm.n?fm.n.value.trim():old.note||''});toast('« '+titre+' » modifié',()=>{})}
+ else{const lu=fm.lu&&fm.lu.checked;const min=Math.min(0,...livres().map(b=>b.ordre??0));
+  w(S.db.set('livres',S.db.newId('livres'),{titre,auteur,format,note:'',cat,sub,serie:'',lu,date:lu?isoToday():null,approx:false,ordre:min-1}));
+  if(lu)party();toast('« '+titre+' » ajouté'+(lu?' à tes livres lus':' à ta liste à lire'),()=>{})}
+ $('#bk').hidden=true;BK=null;
+});
 // Excel export: a small .xlsx (zip, stored) built in the browser, nothing leaves the phone.
 function crcTable(){const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t}
 function zipStore(files){
@@ -938,9 +998,9 @@ document.addEventListener('click',e=>{
  else if(a==='bmenu')bookMenu(b,id);
  else if(a==='bdate')bookDate(b,id);
  else if(a==='lexport')lecExport();
+ else if(a==='badd')bookForm();
 });
 document.addEventListener('change',e=>{const f=e.target.dataset&&e.target.dataset.f;if(f==='lcat'){S.lcat=e.target.value;render()}else if(f==='lyr'){S.lyr=e.target.value;render()}});
-document.addEventListener('submit',e=>{const fm=e.target.closest('form.ladd');if(!fm)return;e.preventDefault();const i=fm.querySelector('input');const v=i.value.trim();if(!v||!S.db)return;i.value='';addBook(v)});
 
 render();
 (async()=>{
