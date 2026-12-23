@@ -59,8 +59,12 @@ col.cn{width:340px}col.cstatus{width:140px}col.ctext{width:170px}col.cnumber{wid
 th{font-size:13px;font-weight:600;color:var(--mute);text-align:center;padding:8px 6px;border-bottom:1px solid var(--line);border-inline-end:1px solid var(--line);white-space:nowrap;background:var(--card)}
 th:first-child{text-align:start;padding-inline-start:14px}
 td{border-bottom:1px solid var(--line);border-inline-end:1px solid var(--line);padding:0;height:42px;vertical-align:middle;background:var(--card)}
-td.nm{border-inline-start:6px solid var(--c);position:sticky;left:0;z-index:1}
-th.nm{position:sticky;left:0;z-index:2;border-inline-start:6px solid var(--c);border-start-start-radius:6px}
+td.nm{border-inline-start:6px solid var(--c)}
+th.nm{border-inline-start:6px solid var(--c);border-start-start-radius:6px}
+.grp{position:relative}
+.pin{position:absolute;left:0;top:0;width:64px;pointer-events:none}
+.pin>button{all:unset;pointer-events:auto;position:absolute;left:0;width:64px;box-sizing:border-box;display:flex;align-items:center;padding-inline-start:8px;font-size:13px;font-weight:700;background:var(--card);border-inline-start:6px solid var(--c);border-bottom:1px solid var(--line);border-inline-end:1px solid var(--line);box-shadow:4px 0 8px rgba(0,0,0,.25);cursor:pointer;white-space:nowrap;overflow:hidden}
+.pin>button.h{color:var(--mute);font-weight:600}
 tbody tr:hover td{background:var(--soft)}
 td input{width:100%;height:41px;border:1px solid transparent;background:transparent;padding:0 8px;font-size:15px;border-radius:0}
 td input:focus{border-color:var(--acc);background:var(--card)}
@@ -305,6 +309,20 @@ function home(){
  return `<h2 style="margin-top:4px">Choisis ton semestre</h2><div class="sems">${sems().map(s=>{const us=ues(s.id);const ids=new Set(us.map(u=>u.id));const its=[...S.items.values()].filter(i=>ids.has(i.cours));
   return `<div style="position:relative"><button class="sem" data-act="opensem" data-v="${esc(s.id)}"><h4>${esc(s.nom)}</h4><p>${us.length} UE · ${its.length} cours</p>${fc&&its.length?`<div class="mini"><span>${esc(fc.label)}</span><div class="bar">${bar(its,fc)}</div><em>${pct(its,fc)} %</em></div>`:'<p>Pas encore de cours</p>'}</button><button class="more" data-act="semmenu" data-v="${esc(s.id)}" aria-label="Options du semestre" style="position:absolute;top:8px;right:8px">⋯</button></div>`}).join('')}<button class="newsem" data-act="addsem">+ Nouveau semestre</button></div>`;
 }
+// Once the name column has scrolled away, pin a narrow "CM1"/"TD2" strip on the left; tap it to scroll back.
+const shortName=n=>{n=String(n||'').trim();const m=n.match(/^(CM|TD|TP)\s*\d+/i);return m?m[0].replace(/\s+/g,'').toUpperCase():n.split(/\s+/)[0].slice(0,6)};
+function pinUpd(s){
+ const g=s.parentNode;let p=g.querySelector(':scope>.pin');
+ const nm=s.querySelector('th.nm'),on=nm&&s.scrollLeft>nm.offsetWidth-64;
+ if(!on){if(p)p.hidden=true;return}
+ if(!p){p=document.createElement('div');p.className='pin';s.after(p)}
+ const top0=g.getBoundingClientRect().top;
+ p.innerHTML=[...s.querySelectorAll('tr')].map(tr=>{const r=tr.getBoundingClientRect(),i=tr.querySelector('td.nm input'),hd=tr.querySelector('th');
+  return `<button type="button" class="${hd?'h':''}" style="top:${r.top-top0}px;height:${r.height}px" aria-label="Revenir aux intitulés">${hd?'':esc(shortName(i?i.value:''))}</button>`}).join('');
+ p.hidden=false;
+}
+document.addEventListener('scroll',e=>{const s=e.target;if(s.classList&&s.classList.contains('scroll'))pinUpd(s)},true);
+document.addEventListener('click',e=>{const b=e.target.closest('.pin>button');if(!b)return;const s=b.parentNode.previousElementSibling;if(s)s.scrollTo({left:0,behavior:'smooth'})});
 function render(){
  pend=false;
  if(S.fb&&S.authReady&&(!S.user||!verified(S.user)||S.denied)){$('#back').hidden=true;$('#tools').hidden=true;$('#tabs').hidden=true;$('#title').textContent='Mes cours';$('#view').innerHTML=authView();return}
