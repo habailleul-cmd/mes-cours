@@ -136,20 +136,6 @@ h2{font-size:22px;margin:28px 0 10px;line-height:1.2}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:40;background:#292f4c;color:#fff;border-radius:10px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.3);max-width:calc(100vw - 24px)}
 #toast button{min-height:40px;border:0;border-radius:8px;background:var(--acc);color:#fff;font-weight:700;padding:0 12px}
 @media(max-width:640px){
- table{background:none;width:100%}thead,colgroup{display:none}
- table,tbody,tfoot,tr,td{display:block}
- tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 8px;position:relative;background:var(--card);border-radius:10px;border-inline-start:6px solid var(--c);padding:8px 8px 10px;margin-bottom:8px}
- tbody tr:hover td{background:none}
- td{border:0!important;height:auto;background:none!important;position:static!important}
- td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute);margin:0 0 2px 2px}
- td.nm{grid-column:1/-1;padding-inline-end:40px}td.nm::before{display:none}
- td.nm input{font-weight:700;font-size:16px}
- td.x{position:absolute!important;top:6px;right:4px}td.x::before{display:none}
- .pill{border-radius:6px;height:40px}.pill.none{border:1px dashed var(--line);color:var(--mute)}
- td input{background:var(--bg);border-radius:6px;height:40px}
- tr.sum{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:4px 0 8px}
- tr.sum td{padding:0;text-align:start}tr.sum td:empty{display:none}
- table[style]{width:100%!important}
  .kpi b{font-size:28px}.uename{font-size:20px}
  .trow{grid-template-columns:minmax(0,1fr) 110px}.trow .pill:last-child{display:none}
 }
