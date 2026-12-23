@@ -321,7 +321,7 @@ function home(){
 }
 function render(){
  pend=false;
- if(S.fb&&S.authReady&&(!S.user||!S.user.emailVerified||S.denied)){$('#back').hidden=true;$('#tools').hidden=true;$('#tabs').hidden=true;$('#title').textContent='Mes cours';$('#view').innerHTML=authView();return}
+ if(S.fb&&S.authReady&&(!S.user||!verified(S.user)||S.denied)){$('#back').hidden=true;$('#tools').hidden=true;$('#tabs').hidden=true;$('#title').textContent='Mes cours';$('#view').innerHTML=authView();return}
  const inSem=S.sem&&S.sems.has(S.sem);if(S.ready&&S.sem&&!inSem)S.sem=null;
  $('#back').hidden=!S.sem;$('#tools').hidden=!S.sem;$('#tabs').hidden=!S.sem;
  $('#title').textContent=S.sem&&S.sems.get(S.sem)?S.sems.get(S.sem).nom:'Mes cours';
@@ -585,6 +585,8 @@ function pickImport(){
 }
 
 // ---------- account (web version) ----------
+// a Google-linked account proves the address even when Firebase leaves emailVerified false
+const verified=u=>!!u&&(u.emailVerified||u.providerData.some(p=>p.providerId==='google.com'));
 const hasPw=()=>!!(S.user&&S.user.providerData.some(p=>p.providerId==='password'));
 const isOwner=()=>!!(S.user&&S.user.email===OWNER);
 function acctBar(){
@@ -595,7 +597,7 @@ const LOGO='<img class="alogo" src="icons/icon-192.png" alt="" width="72" height
 const GLOGO='<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 function authView(){
  const u=S.user,err=`<p class="aerr" role="status">${esc(S.authErr||'')}</p>`;
- if(u&&!u.emailVerified)return `<div class="auth">${LOGO}<h2>Confirme ton adresse</h2><p>Un e-mail de confirmation a été envoyé à <b>${esc(u.email)}</b>. Ouvre-le, touche le lien, puis reviens ici.</p><button class="pri" data-act="everified">J'ai confirmé</button><div class="alt"><button data-act="eresend">Renvoyer l'e-mail</button><button data-act="logout">Changer de compte</button></div>${err}</div>`;
+ if(u&&!verified(u))return `<div class="auth">${LOGO}<h2>Confirme ton adresse</h2><p>Un e-mail de confirmation a été envoyé à <b>${esc(u.email)}</b>. Ouvre-le, touche le lien, puis reviens ici.</p><button class="pri" data-act="everified">J'ai confirmé</button><div class="alt"><button data-act="eresend">Renvoyer l'e-mail</button><button data-act="logout">Changer de compte</button></div>${err}</div>`;
  if(u&&S.denied)return `<div class="auth">${LOGO}<h2>Accès en attente</h2><p>Le compte <b>${esc(u.email)}</b> n'a pas encore accès à ces cours. Demande à Harold de l'ajouter dans « Mon compte › Qui a accès ».</p><div class="alt"><button data-act="retry">Réessayer</button><button data-act="logout">Changer de compte</button></div></div>`;
  return `<div class="auth">${LOGO}<h2>Mes cours</h2><p>Connecte-toi pour retrouver tes cours sur tous tes appareils.</p>
 ${standalone()?'<p class="acnote">Connecte-toi avec ton adresse e-mail et ton mot de passe. Pas encore de mot de passe ? Touche « Première fois » en dessous.</p>':`<button class="gbtn" data-act="glogin">${GLOGO}Continuer avec Google</button>
@@ -653,7 +655,7 @@ function start(store){
 function onUser(u){
  stopAll();S.user=u||null;S.db=null;S.ready=false;S.denied=false;S.msg='';S.cours=new Map();S.items=new Map();S.sems=new Map();S.sem=null;
  if(!u){setSync('wait','Non connectée');render();return}
- if(!u.emailVerified){setSync('wait','E-mail à confirmer');render();return}
+ if(!verified(u)){setSync('wait','E-mail à confirmer');render();return}
  setSync('wait');render();start(S.fb);
 }
 render();
