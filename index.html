@@ -688,7 +688,7 @@ function pickImport(){
 const verified=u=>!!u&&(u.emailVerified||u.providerData.some(p=>p.providerId==='google.com'));
 const hasPw=()=>!!(S.user&&S.user.providerData.some(p=>p.providerId==='password'));
 const isOwner=()=>!!(S.user&&S.user.email===OWNER);
-const APPV='18 · 24 déc.';
+const APPV='19 · 24 déc.';
 function acctBar(){
  const canImport=S.db&&(isOwner()||S.db.kind==='claude'||!S.cours.size);
  return `<div class="acct"><div><h3>Mon compte</h3><p>${S.user?esc(S.user.email):'Version Claude'}</p><p class="appv">Version ${APPV}</p></div><div class="btns"><button data-act="export">Exporter mes données</button>${canImport?'<button data-act="import">Importer un fichier</button>':''}<button data-act="fx">Fonctions</button>${isOwner()?'<button data-act="access">Qui a accès</button>':''}${S.user&&!hasPw()?'<button data-act="setpw">Créer un mot de passe pour l’app</button>':''}${S.user?'<button data-act="logout">Se déconnecter</button>':''}</div>${S.user&&!hasPw()?'<p class="acnote">Dans l’app installée sur l’écran d’accueil ou le Dock, la connexion Google est souvent bloquée par Apple. Crée un mot de passe ici, puis connecte-toi dans l’app avec ton adresse e-mail et ce mot de passe.</p>':''}</div>`;
@@ -725,6 +725,20 @@ async function authAct(a){
  }catch(e){console.error(e);S.authErr=authMsg(e);render()}
 }
 document.addEventListener('submit',async e=>{if(e.target.id!=='elog')return;e.preventDefault();const f=e.target;S.authErr='';try{await keepPref();await S.fb.U.signInWithEmailAndPassword(S.fb.auth,f.e.value.trim(),f.p.value)}catch(er){S.authErr=authMsg(er);render()}});
+// Copy the current table (semesters, courses, columns, options, books if asked) into someone's own space.
+async function cloneTo(em,books){
+ const {F,db}=S.fb,base='espaces/'+em+'/',ops=[];
+ for(const [col,m] of [['semestres',S.sems],['cours',S.cours],['items',S.items],...(books?[['livres',S.livres]]:[])])for(const o of m.values()){const {id,...r}=o;ops.push([col,id,r])}
+ ops.push(['config','colonnes',{list:S.cols}],['config','fonctions',{...S.fx,lecture:true}]);
+ for(let k=0;k<ops.length;k+=400){const bt=F.writeBatch(db);for(const [col,id,d] of ops.slice(k,k+400))bt.set(F.doc(db,base+col,id),JSON.parse(JSON.stringify(d)));await bt.commit()}
+ return ops.length;
+}
+async function invCopy(em,books){
+ const a=S.acces||{},list=Array.isArray(a.emails)?a.emails:[],solo=Array.isArray(a.solo)?a.solo:[];
+ setSync('save');
+ try{const n=await cloneTo(em,books);await S.db.set('meta','acces',{emails:list,solo:[...solo.filter(x=>x!==em),em]});setSync('ok');toast(em+' a sa copie ('+n+' éléments). Il peut se connecter.',()=>{})}
+ catch(e){console.error(e);setSync('err');toast(e&&e.code==='permission-denied'?'Copie refusée : colle d’abord les nouvelles règles dans Firebase':'La copie a échoué, réessaie',()=>{})}
+}
 function accessMenu(b){
  const a=S.acces||{},list=Array.isArray(a.emails)?a.emails:[],solo=Array.isArray(a.solo)?a.solo:[];
  const save=(l,s)=>w(S.db.set('meta','acces',{emails:l,solo:s}));
@@ -732,7 +746,9 @@ function accessMenu(b){
  menu(b,[...list.map(m=>({label:'Retirer '+m+' (ce tableau)',danger:true,on:()=>save(list.filter(x=>x!==m),solo)})),
   ...solo.map(m=>({label:'Retirer '+m+' (son espace)',danger:true,on:()=>save(list,solo.filter(x=>x!==m))})),
   {label:'+ Partager ce tableau avec…',on:()=>ask('Adresse e-mail (verra et modifiera ce tableau)','',v=>{v=v.toLowerCase();if(ok(v))save([...list,v],solo)})},
-  {label:'+ Inviter avec son propre espace…',on:()=>ask('Adresse e-mail (aura son tableau à elle, vide au départ)','',v=>{v=v.toLowerCase();if(ok(v))save(list,[...solo,v])})}],
+  {label:'+ Inviter avec son propre espace…',on:()=>ask('Adresse e-mail (aura son tableau à elle, vide au départ)','',v=>{v=v.toLowerCase();if(ok(v))save(list,[...solo,v])})},
+  {label:'+ Inviter avec une copie de ce tableau…',on:()=>ask('Adresse e-mail (aura une copie à lui, ses changements ne touchent pas ce tableau)','',v=>{v=v.toLowerCase();if(!ok(v))return;
+   menu(b,[{label:'Copier les cours seulement',on:()=>invCopy(v,false)},{label:'Copier les cours et les livres',on:()=>invCopy(v,true)}],'Que copier pour '+v+' ?')})}],
   list.length||solo.length?'Qui a accès':'Personne d’autre n’a accès pour l’instant');
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
@@ -770,12 +786,12 @@ function onUser(u){
  if(!verified(u)){setSync('wait','E-mail à confirmer');render();return}
  setSync('wait');render();pickSpace(u).then(pre=>{if(S.user!==u)return;if(pre===null){S.denied=true;setSync('wait','Accès en attente');render();return}S.fb.pre=pre;start(S.fb)});
 }
-// Shared table for the owner and the addresses in meta/acces.emails; a private space for those in meta/acces.solo.
+// Shared table for the owner and the addresses in meta/acces.emails; a private space (espaces/<email>/) for those in meta/acces.solo.
 async function pickSpace(u){
  if(isOwner())return '';
  const k='space:'+u.uid,em=(u.email||'').toLowerCase();
  try{const {F,db}=S.fb;const s=await F.getDoc(F.doc(db,'meta','acces'));const d=s.exists()?s.data():{};
-  const pre=(d.solo||[]).includes(em)?'espaces/'+u.uid+'/':(d.emails||[]).includes(em)?'':null;
+  const pre=(d.solo||[]).includes(em)?'espaces/'+em+'/':(d.emails||[]).includes(em)?'':null;
   LS.set(k,pre);return pre}
  catch(e){console.error(e);if(e&&e.code==='permission-denied'){LS.set(k,null);return null}const c=LS.get(k,undefined);return c===undefined?'':c}
 }
