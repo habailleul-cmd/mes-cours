@@ -156,6 +156,12 @@ h2{font-size:22px;margin:28px 0 10px;line-height:1.2}
 .bchk{width:52px;height:56px;border:0;background:none;display:grid;place-items:center;padding:0}.bchk::before{content:'';width:24px;height:24px;border-radius:50%;border:2px solid var(--mute);box-sizing:border-box;display:grid;place-items:center;color:#fff;font-size:14px;font-weight:800}.brow.lu .bchk::before{content:'✓';background:#a25ddc;border-color:#a25ddc}
 .bt{all:unset;cursor:pointer;padding:8px 4px;min-width:0}.bt b{display:block;font-weight:600;font-size:15px;overflow-wrap:anywhere}.bt small{display:block;color:var(--mute);font-size:13px;overflow-wrap:anywhere}
 .bdate{border:0;background:none;color:var(--mute);font:inherit;font-size:13px;padding:0 12px;min-height:56px;white-space:nowrap}.bdate.none{color:#a25ddc;font-weight:600}
+.acc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}.acc p{margin:0!important;font-size:14px!important}
+.acch{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.acch b{overflow-wrap:anywhere}
+.accb{font-size:12px;font-weight:700;padding:3px 8px;border-radius:10px;background:var(--soft)}.accb.share{background:#d6f5e3;color:#0f5a32}.accb.solo{background:#ecdfff;color:#5a2a99}.accb.own{background:#dbe7ff;color:#1f3f8a}
+.accn{color:var(--ink)!important}
+#bk .bklink.danger{color:#c62828}
+.accadd{display:flex;flex-direction:column;gap:8px}.accadd button{min-height:44px;border-radius:10px;border:1px dashed var(--line);background:none;color:var(--ink);font-weight:600;text-align:start;padding:0 14px}
 [hidden]{display:none!important}.sheet .pri{background:var(--acc);color:#fff;border-color:var(--acc)}
 .back{min-height:40px;border:1px solid #4b5179;border-radius:8px;background:transparent;color:#fff;font-weight:600;padding:0 12px}
 .sems{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-top:8px}
@@ -688,7 +694,7 @@ function pickImport(){
 const verified=u=>!!u&&(u.emailVerified||u.providerData.some(p=>p.providerId==='google.com'));
 const hasPw=()=>!!(S.user&&S.user.providerData.some(p=>p.providerId==='password'));
 const isOwner=()=>!!(S.user&&S.user.email===OWNER);
-const APPV='19 · 24 déc.';
+const APPV='20 · 24 déc.';
 function acctBar(){
  const canImport=S.db&&(isOwner()||S.db.kind==='claude'||!S.cours.size);
  return `<div class="acct"><div><h3>Mon compte</h3><p>${S.user?esc(S.user.email):'Version Claude'}</p><p class="appv">Version ${APPV}</p></div><div class="btns"><button data-act="export">Exporter mes données</button>${canImport?'<button data-act="import">Importer un fichier</button>':''}<button data-act="fx">Fonctions</button>${isOwner()?'<button data-act="access">Qui a accès</button>':''}${S.user&&!hasPw()?'<button data-act="setpw">Créer un mot de passe pour l’app</button>':''}${S.user?'<button data-act="logout">Se déconnecter</button>':''}</div>${S.user&&!hasPw()?'<p class="acnote">Dans l’app installée sur l’écran d’accueil ou le Dock, la connexion Google est souvent bloquée par Apple. Crée un mot de passe ici, puis connecte-toi dans l’app avec ton adresse e-mail et ce mot de passe.</p>':''}</div>`;
@@ -736,21 +742,48 @@ async function cloneTo(em,books){
 async function invCopy(em,books){
  const a=S.acces||{},list=Array.isArray(a.emails)?a.emails:[],solo=Array.isArray(a.solo)?a.solo:[];
  setSync('save');
- try{const n=await cloneTo(em,books);await S.db.set('meta','acces',{emails:list,solo:[...solo.filter(x=>x!==em),em]});setSync('ok');toast(em+' a sa copie ('+n+' éléments). Il peut se connecter.',()=>{})}
+ try{const n=await cloneTo(em,books);await saveAcces(list,[...solo.filter(x=>x!==em),em],{[em]:{copie:books?'cours et livres':'cours',le:isoToday()}});setSync('ok');toast(em+' a sa copie ('+n+' éléments). Il peut se connecter.',()=>{});accessSheet()}
  catch(e){console.error(e);setSync('err');toast(e&&e.code==='permission-denied'?'Copie refusée : colle d’abord les nouvelles règles dans Firebase':'La copie a échoué, réessaie',()=>{})}
 }
-function accessMenu(b){
- const a=S.acces||{},list=Array.isArray(a.emails)?a.emails:[],solo=Array.isArray(a.solo)?a.solo:[];
- const save=(l,s)=>w(S.db.set('meta','acces',{emails:l,solo:s}));
- const ok=v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)&&!list.includes(v)&&!solo.includes(v)&&v!==OWNER;
- menu(b,[...list.map(m=>({label:'Retirer '+m+' (ce tableau)',danger:true,on:()=>save(list.filter(x=>x!==m),solo)})),
-  ...solo.map(m=>({label:'Retirer '+m+' (son espace)',danger:true,on:()=>save(list,solo.filter(x=>x!==m))})),
-  {label:'+ Partager ce tableau avec…',on:()=>ask('Adresse e-mail (verra et modifiera ce tableau)','',v=>{v=v.toLowerCase();if(ok(v))save([...list,v],solo)})},
-  {label:'+ Inviter avec son propre espace…',on:()=>ask('Adresse e-mail (aura son tableau à elle, vide au départ)','',v=>{v=v.toLowerCase();if(ok(v))save(list,[...solo,v])})},
-  {label:'+ Inviter avec une copie de ce tableau…',on:()=>ask('Adresse e-mail (aura une copie à lui, ses changements ne touchent pas ce tableau)','',v=>{v=v.toLowerCase();if(!ok(v))return;
-   menu(b,[{label:'Copier les cours seulement',on:()=>invCopy(v,false)},{label:'Copier les cours et les livres',on:()=>invCopy(v,true)}],'Que copier pour '+v+' ?')})}],
-  list.length||solo.length?'Qui a accès':'Personne d’autre n’a accès pour l’instant');
+function saveAcces(l,s,add){const a=S.acces||{};const info={...(a.info||{}),...(add||{})};for(const k of Object.keys(info))if(!l.includes(k)&&!s.includes(k))delete info[k];const d={emails:l,solo:s,info};S.acces=d;return S.db.set('meta','acces',d)}
+// Who has access, and to what: one card per person, with what their space holds.
+async function spaceCounts(em){
+ const {F,db}=S.fb,r={};
+ for(const c of ['semestres','cours','items','livres']){const ref=F.collection(db,'espaces/'+em+'/'+c);try{r[c]=F.getCountFromServer?(await F.getCountFromServer(ref)).data().count:(await F.getDocs(ref)).size}catch(e){r[c]=null}}
+ return r;
 }
+function accessSheet(){
+ const a=S.acces||{},list=Array.isArray(a.emails)?a.emails:[],solo=Array.isArray(a.solo)?a.solo:[],info=a.info||{};
+ const nC=S.cours.size,nI=S.items.size,nL=S.livres.size;
+ const card=(m,type)=>`<div class="acc" data-em="${esc(m)}"><div class="acch"><b>${esc(m)}</b><span class="accb ${type}">${type==='share'?'Partage ce tableau':'Son propre espace'}</span></div>
+<p>${type==='share'?`Voit et modifie le même tableau que toi : ${nC} UE, ${nI} cours, ${nL} livres. Ses changements apparaissent chez tout le monde.`:`Copie à part${info[m]?.copie?' ('+esc(info[m].copie)+')':''}${info[m]?.le?', créée le '+esc(fmtDate(info[m].le)):''}. Ses changements restent chez lui.`}</p>
+${type==='solo'?`<p class="accn" data-cnt="${esc(m)}">Contenu de son espace : chargement…</p>`:''}
+<button type="button" class="bklink danger" data-rm="${esc(m)}" data-ty="${type}">Retirer l’accès</button></div>`;
+ const el=$('#bk');BK={acc:true};
+ el.innerHTML=`<div class="sheet bks" id="bka"><h2>Qui a accès</h2>
+<div class="acc"><div class="acch"><b>${esc(OWNER)}</b><span class="accb own">Toi</span></div><p>Propriétaire : tu gères les accès.</p></div>
+${list.map(m=>card(m,'share')).join('')}${solo.map(m=>card(m,'solo')).join('')}
+${!list.length&&!solo.length?'<p>Personne d’autre n’a accès pour l’instant.</p>':''}
+<div class="accadd"><button type="button" data-inv="share">+ Partager ce tableau</button><button type="button" data-inv="copy">+ Inviter avec une copie</button><button type="button" data-inv="empty">+ Inviter avec un espace vide</button></div>
+<div class="bkb"><button type="button" class="pri" data-bk="close">Fermer</button></div></div>`;
+ el.hidden=false;
+ for(const m of solo)spaceCounts(m).then(r=>{const p=el.querySelector(`[data-cnt="${CSS.escape(m)}"]`);if(!p)return;
+  p.textContent=r.cours==null?'Contenu de son espace : impossible de le lire pour l’instant.':`Contenu de son espace : ${r.semestres} semestre${r.semestres>1?'s':''}, ${r.cours} UE, ${r.items} cours, ${r.livres} livre${r.livres>1?'s':''}.`});
+}
+document.addEventListener('click',e=>{
+ const box=e.target.closest('#bka');if(!box)return;const t=e.target.closest('[data-rm],[data-inv]');if(!t)return;
+ const a=S.acces||{},list=Array.isArray(a.emails)?a.emails:[],solo=Array.isArray(a.solo)?a.solo:[];
+ const ok=v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)&&!list.includes(v)&&!solo.includes(v)&&v!==OWNER;
+ if(t.dataset.rm){const m=t.dataset.rm;menu(t,[{label:'Oui, retirer '+m,danger:true,on:async()=>{await w(saveAcces(list.filter(x=>x!==m),solo.filter(x=>x!==m)));accessSheet();toast(m+' n’a plus accès'+(t.dataset.ty==='solo'?' (son espace est gardé si tu le réinvites)':''),()=>{})}}],'Retirer l’accès ?');return}
+ const inv=t.dataset.inv;
+ const txt={share:'Adresse e-mail (verra et modifiera ce tableau)',copy:'Adresse e-mail (aura une copie à lui)',empty:'Adresse e-mail (aura un tableau vide)'}[inv];
+ $('#bk').hidden=true;
+ ask(txt,'',v=>{v=v.toLowerCase();if(!ok(v)){toast('Adresse invalide ou déjà présente',()=>{});return}
+  if(inv==='share')w(saveAcces([...list,v],solo)).then(accessSheet);
+  else if(inv==='empty')w(saveAcces(list,[...solo,v],{[v]:{copie:'vide',le:isoToday()}})).then(accessSheet);
+  else menu($('#title'),[{label:'Copier les cours seulement',on:()=>invCopy(v,false)},{label:'Copier les cours et les livres',on:()=>invCopy(v,true)}],'Que copier pour '+v+' ?')});
+});
+function accessMenu(b){accessSheet()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
  if(['glogin','esignup','ereset','eresend','everified','retry','logout'].includes(a))authAct(a);
  else if(a==='export')downloadExport();
