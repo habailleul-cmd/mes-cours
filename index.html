@@ -162,6 +162,34 @@ h2{font-size:22px;margin:28px 0 10px;line-height:1.2}
 .accn{color:var(--ink)!important}
 #bk .bklink.danger{color:#c62828}
 .accadd{display:flex;flex-direction:column;gap:8px}.accadd button{min-height:44px;border-radius:10px;border:1px dashed var(--line);background:none;color:var(--ink);font-weight:600;text-align:start;padding:0 14px}
+.bravo{position:fixed;inset:0;z-index:60;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 45%,rgba(162,93,220,.85),rgba(24,27,52,.95) 70%);animation:bvIn .35s ease-out;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bravo.out{animation:bvOut .4s ease-in forwards}
+@keyframes bvIn{from{opacity:0}}@keyframes bvOut{to{opacity:0;transform:scale(1.15)}}
+.bv-rays{position:absolute;width:220vmax;height:220vmax;left:50%;top:45%;margin:-110vmax 0 0 -110vmax;background:repeating-conic-gradient(rgba(255,255,255,.10) 0 10deg,transparent 10deg 20deg);animation:bvSpin 9s linear infinite}
+@keyframes bvSpin{to{transform:rotate(360deg)}}
+.bv-box{position:relative;text-align:center;padding:0 12px;max-width:100vw}
+.bv-t1,.bv-t2{font-weight:900;line-height:1.05;letter-spacing:-.01em;text-shadow:0 4px 0 rgba(0,0,0,.25)}
+.bv-t1{font-size:clamp(44px,13vw,120px)}.bv-t2{font-size:clamp(26px,7.4vw,66px);margin-top:6px}
+.bravo i{display:inline-block;font-style:normal;color:hsl(var(--h) 95% 68%);opacity:0;animation:bvPop .55s cubic-bezier(.2,1.8,.4,1) var(--d) forwards,bvWave 1.1s ease-in-out calc(var(--d) + .6s) infinite}
+.bravo i.sp{width:.28em;animation:none;opacity:1}
+@keyframes bvPop{0%{opacity:0;transform:translateY(-120px) scale(.2) rotate(-40deg)}100%{opacity:1;transform:none}}
+@keyframes bvWave{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-14px) rotate(-6deg)}75%{transform:translateY(4px) rotate(5deg)}}
+.bv-crown{font-size:clamp(56px,14vw,110px);line-height:1;animation:bvDrop 1s cubic-bezier(.3,1.6,.5,1) 1.3s both,bvWob 1.6s ease-in-out 2.3s infinite;transform-origin:50% 90%}
+@keyframes bvDrop{0%{transform:translateY(-70vh) rotate(-30deg)}100%{transform:none}}
+@keyframes bvWob{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}}
+.bv-face{font-size:clamp(48px,12vw,90px);margin-top:10px;animation:bvBoing .5s cubic-bezier(.2,2,.4,1) 2.2s both,bvJig .45s ease-in-out 2.7s infinite alternate}
+@keyframes bvBoing{from{transform:scale(0)}}
+@keyframes bvJig{from{transform:rotate(-14deg) scale(1)}to{transform:rotate(14deg) scale(1.15)}}
+.bv-dance{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:0;white-space:nowrap;font-size:clamp(36px,9vw,64px);animation:bvWalk 4.6s linear .4s both}
+.bv-dance span{display:inline-block;margin-inline:.15em;animation:bvHop .38s ease-in-out infinite alternate}
+.bv-dance span:nth-child(2n){animation-delay:.19s}
+@keyframes bvWalk{from{transform:translateX(-110%)}to{transform:translateX(100vw)}}
+@keyframes bvHop{from{transform:translateY(0) rotate(-12deg)}to{transform:translateY(-22px) rotate(12deg)}}
+.bv-fw{position:absolute;bottom:-8vh;opacity:0;animation:bvFly 1.6s cubic-bezier(.2,.7,.4,1) var(--dl) forwards}
+@keyframes bvFly{0%{opacity:1;transform:translate(0,0) rotate(0)}80%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+.bv-tap{position:absolute;top:max(14px,env(safe-area-inset-top));width:100%;text-align:center;color:rgba(255,255,255,.6);font-size:13px}
+main.bv-shake{animation:bvShake .7s}
+@keyframes bvShake{10%,50%,90%{transform:translate(-6px,2px) rotate(-.4deg)}30%,70%{transform:translate(6px,-2px) rotate(.4deg)}}
 [hidden]{display:none!important}.sheet .pri{background:var(--acc);color:#fff;border-color:var(--acc)}
 .back{min-height:40px;border:1px solid #4b5179;border-radius:8px;background:transparent;color:#fff;font-weight:600;padding:0 12px}
 .sems{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-top:8px}
@@ -409,6 +437,26 @@ function menu(anchor,items,title){
 $('#veil').addEventListener('click',closeMenu);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();$('#cfg').hidden=true}});
 
+
+// Big "Bravo" show when a course goes to "Fini !": bouncing rainbow letters, a falling crown, dancers and emoji fireworks. Tap to close.
+function bravoName(){const p=S.db&&S.db.pre;if(!p)return 'Garance';const n=(S.user&&S.user.email||'').split('@')[0].split(/[._\-0-9]/)[0];return n?n[0].toUpperCase()+n.slice(1):'toi'}
+function bravo(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ document.querySelector('.bravo')?.remove();
+ const name=bravoName();
+ const line=(t,d0)=>[...t].map((c,k)=>c===' '?'<i class="sp"> </i>':`<i style="--k:${k};--d:${d0+k*45}ms;--h:${(k*37)%360}">${esc(c)}</i>`).join('');
+ const el=document.createElement('div');el.className='bravo';
+ const l1='Bravo '+name,l2='tu es la meilleure !!!!!';
+ el.innerHTML=`<div class="bv-rays"></div><div class="bv-box"><div class="bv-crown">👑</div><div class="bv-t1">${line(l1,250)}</div><div class="bv-t2">${line(l2,250+l1.length*45+150)}</div><div class="bv-face">🥳</div></div><div class="bv-dance"><span>💃</span><span>🕺</span><span>🦄</span><span>💃</span></div><div class="bv-tap">touche pour fermer</div>`;
+ const fw=['🎉','💖','🥳','👑','✨','🏆','💅','🔥','🌈','⭐'];
+ for(let k=0;k<26;k++){const s=document.createElement('b');s.className='bv-fw';s.textContent=fw[k%fw.length];const left=k%2===0;
+  s.style.cssText=`--x:${(left?1:-1)*(30+Math.random()*55)}vw;--y:${-(35+Math.random()*50)}vh;--r:${(Math.random()-.5)*720}deg;--dl:${300+Math.random()*1600}ms;${left?'left:-4vw':'right:-4vw'};font-size:${26+Math.random()*26}px`;el.appendChild(s)}
+ document.body.appendChild(el);
+ const mn=document.querySelector('main');mn.classList.add('bv-shake');setTimeout(()=>mn.classList.remove('bv-shake'),700);
+ const close=()=>{el.classList.add('out');setTimeout(()=>el.remove(),400)};
+ el.addEventListener('click',close);setTimeout(close,5200);
+}
+
 // ---------- confetti ----------
 // Light buzz with the confetti. iPhone Safari has no vibrate(), but tapping the label of a
 // <input switch> gives a haptic tick there (iOS 18+); elsewhere navigator.vibrate is used.
@@ -418,9 +466,10 @@ function buzz(){
  const l=document.createElement('label');l.ariaHidden='true';l.innerHTML='<input type="checkbox" switch>';
  document.head.append(l);l.click();l.remove();
 }
-function party(){
+function party(big){
  if(S.fx&&S.fx.confettis===false)return;
  try{buzz()}catch(e){}
+ if(big)try{bravo()}catch(e){console.error(e)}
  const cv=document.createElement('canvas');cv.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50';document.body.appendChild(cv);
  const W=cv.width=innerWidth*devicePixelRatio,H=cv.height=innerHeight*devicePixelRatio,x=cv.getContext('2d'),d=devicePixelRatio;
  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -529,7 +578,7 @@ function secMenu(b,ue,sec){
  menu(b,stCols().map(c=>({label:'Toute la colonne « '+c.label+' »…',on:()=>menu(b,c.opts.map(o=>({label:o.label,sw:o,on:()=>bulk(its,c.id,o.id)})),c.label+' pour les '+its.length+' '+sec)})),'Modifier toute la section');
 }
 async function bulk(its,c,v){
- const cc=S.cols.find(x=>x.id===c);if(cc&&cc.opts.some(o=>o.id===v&&o.fini)&&its.some(i=>(i.values?.[c]??null)!==v))party();
+ const cc=S.cols.find(x=>x.id===c);if(cc&&cc.opts.some(o=>o.id===v&&o.fini)&&its.some(i=>(i.values?.[c]??null)!==v))party(true);
  const prev=its.map(i=>[i.id,i.values?.[c]??null]);
  setSync('save');try{for(const i of its)if((i.values?.[c]??null)!==v)await S.db.update('items',i.id,{values:{[c]:v}});setSync('ok')}catch(e){setSync('err');console.error(e)}
  toast(its.length+' cours modifiés',async()=>{setSync('save');try{for(const [id,pv] of prev)if(S.items.has(id))await S.db.update('items',id,{values:{[c]:pv}});setSync('ok')}catch(e){setSync('err')}});
@@ -541,7 +590,7 @@ document.addEventListener('click',e=>{
  if(a==='view'){S.view=b.dataset.v;S.q='';$('#q').value='';LS.set('view:'+S.sem,S.view);render();scrollTo({top:0})}
  else if(a==='tog'){const k=sec.dataset.g+'/'+sec.dataset.s;collapsed[k]=!collapsed[k];LS.set('collapsed2',collapsed);render()}
  else if(a==='pick'){const c=S.cols.find(c=>c.id===b.dataset.c),id=rowEl.dataset.i;if(!c)return;
-  const prev=S.items.get(id)?.values?.[c.id]??null;const ch=v=>{if(prev===v)return;setVal(id,c.id,v);const o=c.opts.find(o=>o.id===v);if(o&&o.fini)party();toast(c.label+' : '+(o?o.label:'effacé'),()=>setVal(id,c.id,prev))};
+  const prev=S.items.get(id)?.values?.[c.id]??null;const ch=v=>{if(prev===v)return;setVal(id,c.id,v);const o=c.opts.find(o=>o.id===v);if(o&&o.fini)party(true);toast(c.label+' : '+(o?o.label:'effacé'),()=>setVal(id,c.id,prev))};
   menu(b,[...c.opts.map(o=>({label:o.label,sw:o,on:()=>ch(o.id)})),{label:'Effacer',on:()=>ch(null)},{label:'Modifier les catégories…',on:()=>openCfg(c.id)}],c.label)}
  else if(a==='nmmenu')nameMenu(b,rowEl.dataset.i);
  else if(a==='del')delItem(rowEl.dataset.i);
@@ -694,7 +743,7 @@ function pickImport(){
 const verified=u=>!!u&&(u.emailVerified||u.providerData.some(p=>p.providerId==='google.com'));
 const hasPw=()=>!!(S.user&&S.user.providerData.some(p=>p.providerId==='password'));
 const isOwner=()=>!!(S.user&&S.user.email===OWNER);
-const APPV='20 · 24 déc.';
+const APPV='21 · 28 déc.';
 function acctBar(){
  const canImport=S.db&&(isOwner()||S.db.kind==='claude'||!S.cours.size);
  return `<div class="acct"><div><h3>Mon compte</h3><p>${S.user?esc(S.user.email):'Version Claude'}</p><p class="appv">Version ${APPV}</p></div><div class="btns"><button data-act="export">Exporter mes données</button>${canImport?'<button data-act="import">Importer un fichier</button>':''}<button data-act="fx">Fonctions</button>${isOwner()?'<button data-act="access">Qui a accès</button>':''}${S.user&&!hasPw()?'<button data-act="setpw">Créer un mot de passe pour l’app</button>':''}${S.user?'<button data-act="logout">Se déconnecter</button>':''}</div>${S.user&&!hasPw()?'<p class="acnote">Dans l’app installée sur l’écran d’accueil ou le Dock, la connexion Google est souvent bloquée par Apple. Crée un mot de passe ici, puis connecte-toi dans l’app avec ton adresse e-mail et ce mot de passe.</p>':''}</div>`;
