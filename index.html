@@ -550,7 +550,7 @@ function nameMenu(b,id){
 // On iPhone the keyboard can hide a focused field (installed app mode): bring it back into view.
 document.addEventListener('focusin',e=>{const t=e.target;if(!t.matches('input,textarea')||t.closest('#menu'))return;setTimeout(()=>t.scrollIntoView({block:'center',behavior:'smooth'}),300)});
 function ask(title,val,cb,pw){
- const m=$('#menu');m.innerHTML=`<div class="h"></div><form id="rs" style="display:flex;gap:6px;padding:4px"><input id="rsi" style="flex:1;min-height:44px;border:1px solid var(--line);border-radius:6px;padding:0 8px;font-size:16px;background:var(--bg);color:var(--ink)"><button class="pri" style="min-height:44px">OK</button></form>`;
+ const m=$('#menu');m.innerHTML=`<div class="h"></div><form id="rs" style="display:flex;gap:6px;padding:4px"><input id="rsi" style="flex:1;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:6px;padding:0 8px;font-size:16px;background:var(--bg);color:var(--ink)"><button class="pri" style="min-height:44px;width:auto;flex:none;padding:0 16px;justify-content:center">OK</button></form>`;
  m.querySelector('.h').textContent=title;m.hidden=false;$('#veil').hidden=false;
  // pin to the top of the visible screen so the iPhone keyboard never covers the field
  const vv=window.visualViewport;m.style.left=Math.max(8,((vv?vv.width:innerWidth)-m.offsetWidth)/2)+'px';m.style.top=((vv?vv.offsetTop:0)+60)+'px';
@@ -568,10 +568,8 @@ function semMenu(b,id){
   n?{label:`Pour supprimer ce semestre, supprime d'abord ses ${n} UE`,on:()=>{}}:{label:'Supprimer le semestre',danger:true,on:()=>{w(S.db.del('semestres',id));toast(s.nom+' supprimé',()=>w(S.db.set('semestres',id,{nom:s.nom,ordre:s.ordre||0})))}}],s.nom);
 }
 function renameShort(id){
- const m=$('#menu');const u=S.cours.get(id);
- m.innerHTML=`<div class="h">Nom court de l'onglet</div><form id="rs" style="display:flex;gap:6px;padding:4px"><input id="rsi" style="flex:1;min-height:44px;border:1px solid var(--line);border-radius:6px;padding:0 8px;font-size:16px;background:var(--bg)"><button class="pri" style="min-height:44px">OK</button></form>`;
- m.hidden=false;$('#veil').hidden=false;const i=$('#rsi');i.value=u.court||'';i.focus();i.select();m.onclick=null;
- $('#rs').onsubmit=e=>{e.preventDefault();const v=i.value.trim();closeMenu();if(v!==(u.court||''))w(S.db.update('cours',id,{court:v}))};
+ const u=S.cours.get(id);if(!u)return;
+ ask("Nom court de l'onglet",u.court||u.nom||'',v=>w(S.db.update('cours',id,{court:v})));
 }
 function secMenu(b,ue,sec){
  const its=itemsOf(ue).filter(i=>(i.sec||'CM')===sec);
@@ -605,11 +603,11 @@ document.addEventListener('click',e=>{
  else if(a==='colcfg')openCfg(b.dataset.c);
  else if(a==='addcolhere')openCfg(null,S.view);
 });
-document.addEventListener('input',e=>{const t=e.target;if(t.dataset?.f!=='uecol')return;const c=col6(t.value);document.querySelectorAll('#view [style*="--c"]').forEach(n=>n.style.setProperty('--c',c));document.querySelector('#tabs [aria-current=true]')?.style.setProperty('--c',c)});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset?.f==='uename'){const u=S.cours.get(S.view);const tab=document.querySelector('#tabs [aria-current=true]');if(u&&tab&&(!u.court||u.court===u.nom)){const i=tab.querySelector('i');tab.textContent=t.value||'Sans nom';if(i)tab.prepend(i);$('#tabs').dataset.h=''}return}if(t.dataset?.f!=='uecol')return;const c=col6(t.value);document.querySelectorAll('#view [style*="--c"]').forEach(n=>n.style.setProperty('--c',c));document.querySelector('#tabs [aria-current=true]')?.style.setProperty('--c',c)});
 document.addEventListener('change',e=>{
  const t=e.target,f=t.dataset&&t.dataset.f;if(!f||!S.db||f==='lcat'||f==='lyr')return;
  if(f==='uecol'){const u=S.cours.get(S.view);const v=col6(t.value);if(u&&v!==u.couleur)w(S.db.update('cours',u.id,{couleur:v}));return}
- if(f==='uename'){const v=t.value.trim()||'Sans nom';const u=S.cours.get(S.view);if(u&&v!==u.nom)w(S.db.update('cours',u.id,{nom:v}))}
+ if(f==='uename'){const v=t.value.trim()||'Sans nom';const u=S.cours.get(S.view);if(u&&v!==u.nom)w(S.db.update('cours',u.id,(!u.court||u.court===u.nom)?{nom:v,court:v}:{nom:v}))}
  else if(f==='exam'){const v=t.value.trim();const u=S.cours.get(S.view);if(u&&v!==(u.examen||''))w(S.db.update('cours',u.id,{examen:v}))}
  else{const id=t.closest('[data-i]').dataset.i;const it=S.items.get(id);if(!it)return;
   if(f==='name'){const v=t.value.trim()||'Sans titre';if(v!==it.nom)w(S.db.update('items',id,{nom:v}))}
@@ -743,7 +741,7 @@ function pickImport(){
 const verified=u=>!!u&&(u.emailVerified||u.providerData.some(p=>p.providerId==='google.com'));
 const hasPw=()=>!!(S.user&&S.user.providerData.some(p=>p.providerId==='password'));
 const isOwner=()=>!!(S.user&&S.user.email===OWNER);
-const APPV='21 · 28 déc.';
+const APPV='22 · 28 déc.';
 function acctBar(){
  const canImport=S.db&&(isOwner()||S.db.kind==='claude'||!S.cours.size);
  return `<div class="acct"><div><h3>Mon compte</h3><p>${S.user?esc(S.user.email):'Version Claude'}</p><p class="appv">Version ${APPV}</p></div><div class="btns"><button data-act="export">Exporter mes données</button>${canImport?'<button data-act="import">Importer un fichier</button>':''}<button data-act="fx">Fonctions</button>${isOwner()?'<button data-act="access">Qui a accès</button>':''}${S.user&&!hasPw()?'<button data-act="setpw">Créer un mot de passe pour l’app</button>':''}${S.user?'<button data-act="logout">Se déconnecter</button>':''}</div>${S.user&&!hasPw()?'<p class="acnote">Dans l’app installée sur l’écran d’accueil ou le Dock, la connexion Google est souvent bloquée par Apple. Crée un mot de passe ici, puis connecte-toi dans l’app avec ton adresse e-mail et ce mot de passe.</p>':''}</div>`;
