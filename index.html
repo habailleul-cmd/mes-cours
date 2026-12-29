@@ -294,7 +294,7 @@ const itemsOf=id=>[...S.items.values()].filter(i=>i.cours===id).sort(byOrd);
 const pct=(its,c)=>{const f=finiIds(c),k=okIds(c);const rest=its.filter(i=>!f.includes(i.values?.[c.id]));if(!rest.length)return 100;return Math.round(rest.filter(i=>k.includes(i.values?.[c.id])).length/rest.length*100)};
 
 function sanitizeCols(l){
- return l.filter(c=>c&&typeof c.id==='string'&&TY[c.type]).map(c=>({id:c.id,label:String(c.label||'Colonne'),type:c.type,...(Array.isArray(c.ues)&&c.ues.length?{ues:c.ues.filter(x=>typeof x==='string')}:{}),
+ return l.filter(c=>c&&typeof c.id==='string'&&TY[c.type]).map(c=>({id:c.id,label:String(c.label||'Colonne'),type:c.type,...(Array.isArray(c.ues)&&c.ues.length?{ues:c.ues.filter(x=>typeof x==='string')}:{}),...(Array.isArray(c.hide)&&c.hide.length?{hide:c.hide.filter(x=>typeof x==='string')}:{}),
   ...(c.type==='status'?{opts:(Array.isArray(c.opts)?c.opts:[]).filter(o=>o&&typeof o.id==='string').map(o=>({id:o.id,label:String(o.label||'Statut'),color:col6(o.color),...(o.fini?{fini:true}:{}),...(o.ok?{ok:true}:{})}))}:{})}));
 }
 function setSync(s,t){const e=$('#sync');e.dataset.s=s;e.querySelector('span').textContent=t||({ok:'Synchronisé',save:'Enregistrement…',err:'Problème de synchronisation',wait:'Connexion…'}[s])}
@@ -365,7 +365,7 @@ function board(u){
   const si=its.filter(i=>(i.sec||'CM')===s);const key=u.id+'/'+s;const shut=collapsed[key];
   h+=`<section class="grp" data-g="${esc(u.id)}" data-s="${esc(s)}" style="--c:${col6(u.couleur)}">
 <div class="gh"><button class="tog" data-act="tog" aria-label="${shut?'Déplier':'Replier'}" style="color:var(--c)">${shut?'▸':'▾'}</button><h3>${esc(s)}</h3><span class="cnt">${si.length} ${({Fiches:'fiche',Annales:'annale'})[s]||'cours'}${si.length>1&&EXTRA.includes(s)?'s':''}</span><span class="sp"></span>${si.length?'<button class="more" data-act="secmenu" aria-label="Modifier toute la section">⋯</button>':''}</div>
-${shut?'':(si.length?table(si,cols,true,u.id):'')+`<form class="add" data-g="${esc(u.id)}" data-s="${esc(s)}"><input name="n" placeholder="+ Ajouter ${esc(ADDL[s]||s)}" aria-label="Ajouter ${esc(ADDL[s]||s)}" autocomplete="off"><button>Ajouter</button></form>`}
+${shut?'':(si.length?table(si,cols.filter(c=>!(c.hide||[]).includes(key)),true,u.id):'')+`<form class="add" data-g="${esc(u.id)}" data-s="${esc(s)}"><input name="n" placeholder="+ Ajouter ${esc(ADDL[s]||s)}" aria-label="Ajouter ${esc(ADDL[s]||s)}" autocomplete="off"><button>Ajouter</button></form>`}
 </section>`;
  }
  return h;
@@ -628,8 +628,11 @@ document.addEventListener('click',e=>{
  else if(a==='addsem')addSem();
  else if(a==='semmenu')semMenu(b,b.dataset.v);
  else if(a==='cfg')openCfg();
- else if(a==='colcfg')openCfg(b.dataset.c);
- else if(a==='addcolhere')openCfg(null,S.view);
+ else if(a==='colcfg'){const g=b.closest('.grp'),c=S.cols.find(c=>c.id===b.dataset.c);if(!g||!c){openCfg(b.dataset.c);return}const key=g.dataset.g+'/'+g.dataset.s;
+  menu(b,[{label:'Modifier la colonne…',on:()=>openCfg(c.id)},{label:`Masquer dans « ${g.dataset.s} » de cette UE`,on:()=>colHide(c.id,key,true)}],c.label)}
+ else if(a==='addcolhere'){const g=b.closest('.grp');const key=g&&g.dataset.g+'/'+g.dataset.s;const hid=key?colsFor(g.dataset.g).filter(c=>(c.hide||[]).includes(key)):[];
+  if(!hid.length){openCfg(null,S.view);return}
+  menu(b,[...hid.map(c=>({label:'Réafficher « '+c.label+' »',on:()=>colHide(c.id,key,false)})),{label:'Nouvelle colonne…',on:()=>openCfg(null,S.view)}],'Colonnes')}
 });
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset?.f==='uename'){const u=S.cours.get(S.view);const tab=document.querySelector('#tabs [aria-current=true]');if(u&&tab&&(!u.court||u.court===u.nom)){const i=tab.querySelector('i');tab.textContent=t.value||'Sans nom';if(i)tab.prepend(i);$('#tabs').dataset.h=''}return}if(t.dataset?.f!=='uecol')return;const c=col6(t.value);document.querySelectorAll('#view [style*="--c"]').forEach(n=>n.style.setProperty('--c',c));document.querySelector('#tabs [aria-current=true]')?.style.setProperty('--c',c)});
 document.addEventListener('change',e=>{
@@ -655,6 +658,10 @@ let D=[],ONLY=null,PAL=LS.get('pal','pastel');
 const PALS={pastel:['#dfe1ea','#f4a6a6','#ffcb8e','#fff1a8','#a8e6b8','#9fd8c4','#a9c8ff','#cdb6f2','#f7b6d9','#b5e8f2'],
  classique:['#c3c6d4','#c62828','#fdab3d','#ffcb00','#00c875','#0f7a43','#579bfc','#a25ddc','#ff158a','#66ccff']};
 let NEWC=false;
+// Hide or show one column in one section of one UE (key = "ueId/Section").
+function colHide(id,key,on){const c=S.cols.find(c=>c.id===id);if(!c)return;const s=new Set(c.hide||[]);on?s.add(key):s.delete(key);
+ if(s.size)c.hide=[...s];else delete c.hide;S.cols=sanitizeCols(S.cols);render();if(S.db)w(S.db.set('config','colonnes',{list:S.cols}));
+ toast(on?'« '+c.label+' » masquée ici. Le + en fin de ligne la réaffiche.':'« '+c.label+' » réaffichée')}
 function openCfg(only,newFor){D=JSON.parse(JSON.stringify(S.cols));NEWC=!!newFor;
  if(newFor){const nc={id:'c'+uid(),label:'',type:'text',ues:[newFor]};D.push(nc);only=nc.id}
  ONLY=only||null;const c=ONLY&&D.find(c=>c.id===ONLY);
@@ -769,7 +776,7 @@ function pickImport(){
 const verified=u=>!!u&&(u.emailVerified||u.providerData.some(p=>p.providerId==='google.com'));
 const hasPw=()=>!!(S.user&&S.user.providerData.some(p=>p.providerId==='password'));
 const isOwner=()=>!!(S.user&&S.user.email===OWNER);
-const APPV='24 · 29 déc.';
+const APPV='25 · 29 déc.';
 function acctBar(){
  const canImport=S.db&&(isOwner()||S.db.kind==='claude'||!S.cours.size);
  return `<div class="acct"><div><h3>Mon compte</h3><p>${S.user?esc(S.user.email):'Version Claude'}</p><p class="appv">Version ${APPV}</p></div><div class="btns"><button data-act="export">Exporter mes données</button>${canImport?'<button data-act="import">Importer un fichier</button>':''}<button data-act="fx">Fonctions</button>${isOwner()?'<button data-act="access">Qui a accès</button>':''}${S.user&&!hasPw()?'<button data-act="setpw">Créer un mot de passe pour l’app</button>':''}${S.user?'<button data-act="logout">Se déconnecter</button>':''}</div>${S.user&&!hasPw()?'<p class="acnote">Dans l’app installée sur l’écran d’accueil ou le Dock, la connexion Google est souvent bloquée par Apple. Crée un mot de passe ici, puis connecte-toi dans l’app avec ton adresse e-mail et ce mot de passe.</p>':''}</div>`;
