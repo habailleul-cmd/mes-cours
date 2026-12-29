@@ -222,12 +222,13 @@ main.bv-shake{animation:bvShake .7s}
 .acnote{flex-basis:100%;margin:4px 0 0;color:var(--mute);font-size:13px;line-height:1.4}.auth .acnote{text-align:center}
 .keep{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:var(--mute);min-height:40px;cursor:pointer}.keep input{width:20px;height:20px;accent-color:var(--acc)}
 #tabs button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#tabs.dragging{cursor:grabbing}#tabs button.drag{opacity:.75;transform:scale(1.08);box-shadow:0 4px 14px rgba(0,0,0,.35);position:relative;z-index:2}
+#undo{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:20px;line-height:1;cursor:pointer;margin-inline-start:auto;margin-inline-end:8px}#undo:hover{background:rgba(255,255,255,.25)}#undo[hidden]{display:none}
 </style>
 </head>
 <body>
 <header>
  <div class="wrap">
-  <div class="top"><button class="back" data-act="home" id="back" hidden aria-label="Revenir aux semestres">‹ Semestres</button><h1 id="title">Mes cours</h1><div id="sync" data-s="wait"><i></i><span>Connexion…</span></div></div>
+  <div class="top"><button class="back" data-act="home" id="back" hidden aria-label="Revenir aux semestres">‹ Semestres</button><h1 id="title">Mes cours</h1><button id="undo" hidden aria-label="Annuler la dernière modification" title="Annuler la dernière modification">↶</button><div id="sync" data-s="wait"><i></i><span>Connexion…</span></div></div>
   <div class="tools" id="tools">
    <input id="q" type="search" placeholder="Rechercher un cours, un prof…" aria-label="Rechercher">
    <button class="sec" data-act="cfg">Colonnes et statuts</button>
@@ -631,8 +632,9 @@ document.addEventListener('click',e=>{
  else if(a==='colcfg'){const g=b.closest('.grp'),c=S.cols.find(c=>c.id===b.dataset.c);if(!g||!c){openCfg(b.dataset.c);return}const key=g.dataset.g+'/'+g.dataset.s;
   menu(b,[{label:'Modifier la colonne…',on:()=>openCfg(c.id)},{label:`Masquer dans « ${g.dataset.s} » de cette UE`,on:()=>colHide(c.id,key,true)}],c.label)}
  else if(a==='addcolhere'){const g=b.closest('.grp');const key=g&&g.dataset.g+'/'+g.dataset.s;const hid=key?colsFor(g.dataset.g).filter(c=>(c.hide||[]).includes(key)):[];
-  if(!hid.length){openCfg(null,S.view);return}
-  menu(b,[...hid.map(c=>({label:'Réafficher « '+c.label+' »',on:()=>colHide(c.id,key,false)})),{label:'Nouvelle colonne…',on:()=>openCfg(null,S.view)}],'Colonnes')}
+  const gone=DEF_COLS.filter(d=>!S.cols.some(c=>c.id===d.id));
+  if(!hid.length&&!gone.length){openCfg(null,S.view);return}
+  menu(b,[...hid.map(c=>({label:'Réafficher « '+c.label+' »',on:()=>colHide(c.id,key,false)})),...gone.map(d=>({label:'Remettre « '+d.label+' » (supprimée)',on:()=>colRestore(d)})),{label:'Nouvelle colonne…',on:()=>openCfg(null,S.view)}],'Colonnes')}
 });
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset?.f==='uename'){const u=S.cours.get(S.view);const tab=document.querySelector('#tabs [aria-current=true]');if(u&&tab&&(!u.court||u.court===u.nom)){const i=tab.querySelector('i');tab.textContent=t.value||'Sans nom';if(i)tab.prepend(i);$('#tabs').dataset.h=''}return}if(t.dataset?.f!=='uecol')return;const c=col6(t.value);document.querySelectorAll('#view [style*="--c"]').forEach(n=>n.style.setProperty('--c',c));document.querySelector('#tabs [aria-current=true]')?.style.setProperty('--c',c)});
 document.addEventListener('change',e=>{
@@ -659,6 +661,8 @@ const PALS={pastel:['#dfe1ea','#f4a6a6','#ffcb8e','#fff1a8','#a8e6b8','#9fd8c4',
  classique:['#c3c6d4','#c62828','#fdab3d','#ffcb00','#00c875','#0f7a43','#579bfc','#a25ddc','#ff158a','#66ccff']};
 let NEWC=false;
 // Hide or show one column in one section of one UE (key = "ueId/Section").
+function colRestore(d){const at=DEF_COLS.indexOf(d);const l=[...S.cols];let k=l.findIndex(c=>DEF_COLS.findIndex(x=>x.id===c.id)>at);if(k<0)k=l.length;
+ l.splice(k,0,JSON.parse(JSON.stringify(d)));S.cols=sanitizeCols(l);render();if(S.db)w(S.db.set('config','colonnes',{list:S.cols}));toast('« '+d.label+' » remise, avec ce qui était rempli dedans')}
 function colHide(id,key,on){const c=S.cols.find(c=>c.id===id);if(!c)return;const s=new Set(c.hide||[]);on?s.add(key):s.delete(key);
  if(s.size)c.hide=[...s];else delete c.hide;S.cols=sanitizeCols(S.cols);render();if(S.db)w(S.db.set('config','colonnes',{list:S.cols}));
  toast(on?'« '+c.label+' » masquée ici. Le + en fin de ligne la réaffiche.':'« '+c.label+' » réaffichée')}
@@ -672,7 +676,7 @@ function drawCfg(){
  const scope=c=>`<label class="scope">Afficher dans <select data-k="scope"><option value="">Toutes les UE</option>${ues().map(u=>`<option value="${esc(u.id)}" ${c.ues&&c.ues[0]===u.id?'selected':''}>Seulement ${esc(u.court||u.nom)}</option>`).join('')}</select></label>`;
  const anySt=D.some(c=>(!ONLY||c.id===ONLY)&&c.type==='status');
  $('#cfgbody').innerHTML=(anySt?`<div class="pal"><button data-a="pal" data-p="pastel" aria-pressed="${PAL==='pastel'}">Couleurs pastel</button><button data-a="pal" data-p="classique" aria-pressed="${PAL==='classique'}">Couleurs classiques</button></div>`:'')+D.map((c,ci)=>ONLY&&c.id!==ONLY?'':`<div class="cc" data-ci="${ci}">
-<div class="ccr"><input data-k="label" value="${esc(c.label)}" placeholder="Nom de la colonne" aria-label="Nom de la colonne">${NEWC?'':`<span class="ty">${TY[c.type]}</span>`}${ONLY?'':'<button data-a="up" aria-label="Monter">↑</button><button data-a="down" aria-label="Descendre">↓</button>'}${NEWC?'':'<button data-a="rm" class="danger">Supprimer</button>'}</div>
+<div class="ccr"><input data-k="label" value="${esc(c.label)}" placeholder="Nom de la colonne" aria-label="Nom de la colonne">${NEWC?'':`<span class="ty">${TY[c.type]}</span>`}${ONLY?'':'<button data-a="up" aria-label="Monter">↑</button><button data-a="down" aria-label="Descendre">↓</button>'}${NEWC?'':'<button data-a="rm" class="danger">Supprimer partout</button>'}</div>
 ${NEWC?`<div class="tys">${Object.keys(TY).map(t=>`<button data-a="ty" data-t="${t}" aria-pressed="${c.type===t}">${TY[t]}</button>`).join('')}</div>`:''}${scope(c)}
 ${c.type==='status'?`<div class="opts">${c.opts.map((o,oi)=>`<div class="opt" data-oi="${oi}"><input type="color" data-k="color" value="${col6(o.color)}" aria-label="Couleur"><input data-k="olabel" value="${esc(o.label)}" aria-label="Nom du statut"><label><input type="checkbox" data-k="ok" ${o.ok?'checked':''}> compte dans le %</label><label><input type="checkbox" data-k="fini" ${o.fini?'checked':''}> fini (sort du %, confettis)</label><button data-a="oup" aria-label="Monter">↑</button><button data-a="odown" aria-label="Descendre">↓</button><button data-a="orm" class="danger" aria-label="Supprimer ce statut">×</button></div><div class="sws" data-oi="${oi}">${PALS[PAL].map(s=>`<button data-a="sw" data-col="${s}" style="background:${s}" aria-label="Couleur ${s}" aria-pressed="${col6(o.color).toLowerCase()===s}"></button>`).join('')}</div>`).join('')}<button data-a="oadd">+ Ajouter une catégorie</button></div>`:''}
 </div>`).join('')||'<p>Aucune colonne.</p>';
@@ -776,7 +780,7 @@ function pickImport(){
 const verified=u=>!!u&&(u.emailVerified||u.providerData.some(p=>p.providerId==='google.com'));
 const hasPw=()=>!!(S.user&&S.user.providerData.some(p=>p.providerId==='password'));
 const isOwner=()=>!!(S.user&&S.user.email===OWNER);
-const APPV='25 · 29 déc.';
+const APPV='26 · 29 déc.';
 function acctBar(){
  const canImport=S.db&&(isOwner()||S.db.kind==='claude'||!S.cours.size);
  return `<div class="acct"><div><h3>Mon compte</h3><p>${S.user?esc(S.user.email):'Version Claude'}</p><p class="appv">Version ${APPV}</p></div><div class="btns"><button data-act="export">Exporter mes données</button>${canImport?'<button data-act="import">Importer un fichier</button>':''}<button data-act="fx">Fonctions</button>${isOwner()?'<button data-act="access">Qui a accès</button>':''}${S.user&&!hasPw()?'<button data-act="setpw">Créer un mot de passe pour l’app</button>':''}${S.user?'<button data-act="logout">Se déconnecter</button>':''}</div>${S.user&&!hasPw()?'<p class="acnote">Dans l’app installée sur l’écran d’accueil ou le Dock, la connexion Google est souvent bloquée par Apple. Crée un mot de passe ici, puis connecte-toi dans l’app avec ton adresse e-mail et ce mot de passe.</p>':''}</div>`;
@@ -882,8 +886,24 @@ const FX_DEF={confettis:true,liens:true,lecture:false};
 const FX_LBL={confettis:'Confettis quand un cours passe à « Fini ! »',liens:'Liens vers les documents et dossiers',lecture:'Personnel › KPIs lecture (suivi de mes livres)'};
 function fxMenu(b){menu(b,Object.keys(FX_DEF).map(k=>({label:(S.fx[k]?'✓ ':'○ ')+FX_LBL[k],on:()=>w(S.db.set('config','fonctions',{...S.fx,[k]:!S.fx[k]}))})),'Fonctions de mon espace')}
 function stopAll(){unsubs.forEach(f=>{try{if(typeof f==='function')f()}catch(e){}});unsubs=[]}
+// Undo: every write remembers the document as it was before; writes made within 0.6 s form one step.
+const UNDO=[];let undoBusy=false,undoAt=0;
+function prevDoc(col,id){
+ const m={cours:S.cours,items:S.items,semestres:S.sems,livres:S.livres}[col];
+ let d=m?m.get(id):col==='config'&&id==='colonnes'?{list:S.colsDb||S.cols}:col==='config'&&id==='fonctions'?S.fx:undefined;
+ if(d===undefined&&!m)return undefined;d=d?JSON.parse(JSON.stringify(d)):null;if(d)delete d.id;return d}
+function withUndo(st){
+ const rec=(col,id)=>{if(undoBusy||col==='meta')return;const prev=prevDoc(col,id);if(prev===undefined)return;
+  const now=Date.now();let g=UNDO[UNDO.length-1];if(!g||now-undoAt>600){g=[];UNDO.push(g);if(UNDO.length>40)UNDO.shift()}undoAt=now;
+  if(!g.some(e=>e.col===col&&e.id===id))g.push({col,id,prev});$('#undo').hidden=false};
+ for(const k of ['set','update','del']){const f=st[k];st[k]=(col,id,...a)=>{rec(col,id);return f(col,id,...a)}}
+ return st}
+async function undoLast(){const g=UNDO.pop();$('#undo').hidden=!UNDO.length;if(!g||!S.db)return;undoBusy=true;setSync('save');
+ try{for(const e of g.reverse()){if(e.prev)await S.db.set(e.col,e.id,e.prev);else await S.db.del(e.col,e.id)}setSync('ok');toast('Dernière modification annulée')}
+ catch(err){setSync('err');console.error(err)}finally{undoBusy=false}}
+$('#undo').addEventListener('click',undoLast);
 function start(store){
- stopAll();S.db=store;S.ready=false;S.denied=false;S.loaded={c:0,i:0,k:0,s:0,l:0};
+ stopAll();S.db=withUndo(store);UNDO.length=0;$('#undo').hidden=true;S.ready=false;S.denied=false;S.loaded={c:0,i:0,k:0,s:0,l:0};
  const timer=setTimeout(()=>{if(!S.ready){S.msg="Impossible de joindre tes données pour l'instant. Elles s'afficheront dès que la connexion revient.";setSync('err','Connexion lente');render()}},12000);
  const chk=()=>{if(!S.ready&&S.loaded.c&&S.loaded.i&&S.loaded.k&&S.loaded.s){S.ready=true;clearTimeout(timer);setSync('ok');render()}};
  const fail=e=>{clearTimeout(timer);console.error(e);if(e&&e.code==='permission-denied'){S.denied=true;stopAll();setSync('wait','Accès en attente')}else{S.msg='Synchronisation interrompue. Recharge la page.';setSync('err','Synchronisation interrompue')}render()};
@@ -892,7 +912,7 @@ function start(store){
  unsubs.push(store.watch('items',(m,fin)=>{S.items=m;if(fin)S.loaded.i=1;chk();schedule()},fail));
  const fx0={...FX_DEF,lecture:store.kind!=='fb'||store.pre===''};S.fx={...fx0};unsubs.push(store.watchDoc('config','fonctions',d=>{S.fx={...fx0,...(d||{})};schedule()},()=>{}));
  unsubs.push(store.watch('livres',(m,fin)=>{S.livres=m;if(fin)S.loaded.l=1;schedule()},e=>{console.error(e);S.loaded.l=1;schedule()}));
- unsubs.push(store.watchDoc('config','colonnes',(d,fin)=>{if(d&&Array.isArray(d.list))S.cols=sanitizeCols(d.list);if(fin)S.loaded.k=1;chk();schedule()},fail));
+ unsubs.push(store.watchDoc('config','colonnes',(d,fin)=>{if(d&&Array.isArray(d.list))S.cols=sanitizeCols(d.list);S.colsDb=JSON.parse(JSON.stringify(S.cols));if(fin)S.loaded.k=1;chk();schedule()},fail));
  if(store.kind==='fb'&&isOwner())unsubs.push(store.watchDoc('meta','acces',d=>{S.acces=d},()=>{}));
 }
 function onUser(u){
