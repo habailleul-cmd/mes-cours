@@ -579,6 +579,7 @@ function nameMenu(b,id){
  if(L)items.push({label:it.lien?'Modifier le lien…':'🔗 Ajouter un lien Google Docs…',on:setLink});
  if(L&&it.lien)items.push({label:'Retirer le lien',on:()=>{const p=it.lien;w(S.db.update('items',id,{lien:null}));toast('Lien retiré',()=>w(S.db.update('items',id,{lien:p})))}});
  items.push({label:'Renommer…',on:()=>ask('Intitulé du cours',it.nom,v=>w(S.db.update('items',id,{nom:v})))});
+ items.push({label:'Supprimer',danger:true,on:()=>delItem(id)});
  menu(b,items,it.nom);
 }
 // On iPhone the keyboard can hide a focused field (installed app mode): bring it back into view.
@@ -811,7 +812,7 @@ function pickImport(){
 const verified=u=>!!u&&(u.emailVerified||u.providerData.some(p=>p.providerId==='google.com'));
 const hasPw=()=>!!(S.user&&S.user.providerData.some(p=>p.providerId==='password'));
 const isOwner=()=>!!(S.user&&S.user.email===OWNER);
-const APPV='28 · 29 déc.';
+const APPV='29 · 29 déc.';
 function acctBar(){
  const canImport=S.db&&(isOwner()||S.db.kind==='claude'||!S.cours.size);
  return `<div class="acct"><div><h3>Mon compte</h3><p>${S.user?esc(S.user.email):'Version Claude'}</p><p class="appv">Version ${APPV}</p></div><div class="btns"><button data-act="export">Exporter mes données</button>${canImport?'<button data-act="import">Importer un fichier</button>':''}<button data-act="fx">Fonctions</button>${isOwner()?'<button data-act="access">Qui a accès</button>':''}${S.user&&!hasPw()?'<button data-act="setpw">Créer un mot de passe pour l’app</button>':''}${S.user?'<button data-act="logout">Se déconnecter</button>':''}</div>${S.user&&!hasPw()?'<p class="acnote">Dans l’app installée sur l’écran d’accueil ou le Dock, la connexion Google est souvent bloquée par Apple. Crée un mot de passe ici, puis connecte-toi dans l’app avec ton adresse e-mail et ce mot de passe.</p>':''}</div>`;
