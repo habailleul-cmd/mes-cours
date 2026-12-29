@@ -624,7 +624,7 @@ document.addEventListener('click',e=>{
  else if(a==='tog'){const k=sec.dataset.g+'/'+sec.dataset.s;collapsed[k]=!collapsed[k];LS.set('collapsed2',collapsed);render()}
  else if(a==='pick'){const c=S.cols.find(c=>c.id===b.dataset.c),id=rowEl.dataset.i;if(!c)return;
   const prev=S.items.get(id)?.values?.[c.id]??null;const ch=v=>{if(prev===v)return;setVal(id,c.id,v);const o=c.opts.find(o=>o.id===v);if(o&&o.fini)party(true);toast(c.label+' : '+(o?o.label:'effacé'),()=>setVal(id,c.id,prev))};
-  menu(b,[...optsFor(c,S.items.get(id),prev).map(o=>({label:o.label,sw:o,on:()=>ch(o.id)})),{label:'Effacer',on:()=>ch(null)},{label:'Modifier les catégories…',on:()=>openCfg(c.id)}],c.label)}
+  menu(b,[...optsFor(c,S.items.get(id),prev).map(o=>({label:o.label,sw:o,on:()=>ch(o.id)})),{label:'Effacer',on:()=>ch(null)},{label:'Modifier les catégories…',on:()=>{const it=S.items.get(id);openCfg(c.id,null,null,it&&{ue:it.cours,sec:it.sec||'CM'})}}],c.label)}
  else if(a==='nmmenu')nameMenu(b,rowEl.dataset.i);
  else if(a==='del')delItem(rowEl.dataset.i);
  else if(a==='uemenu')ueMenu(b,S.view);
@@ -636,7 +636,7 @@ document.addEventListener('click',e=>{
  else if(a==='semmenu')semMenu(b,b.dataset.v);
  else if(a==='cfg')openCfg();
  else if(a==='colcfg'){const g=b.closest('.grp'),c=S.cols.find(c=>c.id===b.dataset.c);if(!g||!c){openCfg(b.dataset.c);return}const key=g.dataset.g+'/'+g.dataset.s;
-  menu(b,[{label:'Modifier la colonne…',on:()=>openCfg(c.id)},{label:`Masquer dans « ${g.dataset.s} » de cette UE`,on:()=>colHide(c.id,key,true)}],c.label)}
+  menu(b,[{label:'Modifier la colonne…',on:()=>openCfg(c.id,null,null,{ue:g.dataset.g,sec:g.dataset.s})},{label:`Masquer dans « ${g.dataset.s} » de cette UE`,on:()=>colHide(c.id,key,true)}],c.label)}
  else if(a==='addcolhere'){const g=b.closest('.grp');const key=g&&g.dataset.g+'/'+g.dataset.s;const hid=key?colsFor(g.dataset.g).filter(c=>(c.hide||[]).includes(key)):[];
   const gone=DEF_COLS.filter(d=>!S.cols.some(c=>c.id===d.id));
   if(!hid.length&&!gone.length){openCfg(null,S.view);return}
@@ -690,7 +690,8 @@ function colRestore(d){const at=DEF_COLS.indexOf(d);const l=[...S.cols];let k=l.
 function colHide(id,key,on){const c=S.cols.find(c=>c.id===id);if(!c)return;const s=new Set(c.hide||[]);on?s.add(key):s.delete(key);
  if(s.size)c.hide=[...s];else delete c.hide;S.cols=sanitizeCols(S.cols);render();if(S.db)w(S.db.set('config','colonnes',{list:S.cols}));
  toast(on?'« '+c.label+' » masquée ici. Le + en fin de ligne la réaffiche.':'« '+c.label+' » réaffichée')}
-function openCfg(only,newFor,newSec){D=JSON.parse(JSON.stringify(S.cols));NEWC=!!newFor;
+let CFGCTX=null;
+function openCfg(only,newFor,newSec,ctx){CFGCTX=ctx||(newFor?{ue:newFor,sec:newSec||null}:S.view&&S.cours.get(S.view)?{ue:S.view,sec:null}:null);D=JSON.parse(JSON.stringify(S.cols));NEWC=!!newFor;
  if(newFor){const nc={id:'c'+uid(),label:'',type:'text',ues:[newFor],...(newSec?{secs:[newSec]}:{})};D.push(nc);only=nc.id}
  ONLY=only||null;const c=ONLY&&D.find(c=>c.id===ONLY);
  $('#cfgt').textContent=NEWC?'Nouvelle colonne':c?'Colonne « '+c.label+' »':'Colonnes et statuts';
@@ -729,7 +730,7 @@ $('#cfg').addEventListener('click',e=>{
  if(a==='cu'||a==='cs'||a==='ou'||a==='os'){const c=D[ci];const x=a[0]==='o'?c.opts[+b.dataset.oi]:c;const k=a[1]==='u'?'ues':'secs';const v=a[1]==='u'?b.dataset.u:b.dataset.s;
   if(!v)delete x[k];else{const s=new Set(x[k]||[]);s.has(v)?s.delete(v):s.add(v);if(s.size)x[k]=[...s];else delete x[k]}}
  if(a==='ty'){const c=D[ci];c.type=b.dataset.t;if(c.type==='status'&&!c.opts)c.opts=[{id:uid(),label:'À faire',color:R},{id:uid(),label:'En cours',color:O},{id:uid(),label:'Fait',color:V,ok:true},{id:uid(),label:'Fini !',color:DV,fini:true}];if(c.type!=='status')delete c.opts;if(!c.label.trim()||Object.values(TY).includes(c.label))c.label=TY[c.type]}
- if(a==='oadd'){D[ci].opts.push({id:uid(),label:'Nouvelle catégorie',color:PALS[PAL][D[ci].opts.length%PALS[PAL].length]});OPENSC.add(ci+'/'+(D[ci].opts.length-1))}
+ if(a==='oadd'){D[ci].opts.push({id:uid(),label:'Nouvelle catégorie',color:PALS[PAL][D[ci].opts.length%PALS[PAL].length],...(CFGCTX?{ues:[CFGCTX.ue],...(CFGCTX.sec?{secs:[CFGCTX.sec]}:{})}:{})});OPENSC.add(ci+'/'+(D[ci].opts.length-1))}
  if(a==='orm')D[ci].opts.splice(+b.closest('.opt').dataset.oi,1);
  if(a==='pal'){PAL=b.dataset.p;LS.set('pal',PAL)}
  if(a==='sw')D[ci].opts[+b.closest('.sws').dataset.oi].color=b.dataset.col;
@@ -812,7 +813,7 @@ function pickImport(){
 const verified=u=>!!u&&(u.emailVerified||u.providerData.some(p=>p.providerId==='google.com'));
 const hasPw=()=>!!(S.user&&S.user.providerData.some(p=>p.providerId==='password'));
 const isOwner=()=>!!(S.user&&S.user.email===OWNER);
-const APPV='29 · 29 déc.';
+const APPV='30 · 29 déc.';
 function acctBar(){
  const canImport=S.db&&(isOwner()||S.db.kind==='claude'||!S.cours.size);
  return `<div class="acct"><div><h3>Mon compte</h3><p>${S.user?esc(S.user.email):'Version Claude'}</p><p class="appv">Version ${APPV}</p></div><div class="btns"><button data-act="export">Exporter mes données</button>${canImport?'<button data-act="import">Importer un fichier</button>':''}<button data-act="fx">Fonctions</button>${isOwner()?'<button data-act="access">Qui a accès</button>':''}${S.user&&!hasPw()?'<button data-act="setpw">Créer un mot de passe pour l’app</button>':''}${S.user?'<button data-act="logout">Se déconnecter</button>':''}</div>${S.user&&!hasPw()?'<p class="acnote">Dans l’app installée sur l’écran d’accueil ou le Dock, la connexion Google est souvent bloquée par Apple. Crée un mot de passe ici, puis connecte-toi dans l’app avec ton adresse e-mail et ce mot de passe.</p>':''}</div>`;
