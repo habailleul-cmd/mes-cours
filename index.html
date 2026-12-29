@@ -264,7 +264,10 @@ const DEF_COLS=[
  {id:'date',label:'Date',type:'date'},
  {id:'mod',label:'Modalité',type:'status',opts:[{id:'pres',label:'Présentiel',color:'#579bfc'},{id:'dist',label:'Distanciel',color:'#66ccff'},{id:'async',label:'Asynchrone',color:'#9cd326'}]}];
 const GC=['#00c875','#579bfc','#a25ddc','#fdab3d','#e2445c','#ff158a','#037f4c','#66ccff','#ffcb00','#784bd1','#9cd326','#ff642e'];
-const SECS=['CM','TD'];
+const SECS=['CM','TD','Fiches','Annales'];
+// Fiches and Annales have their own progress, kept out of the course % and the "to learn" list.
+const EXTRA=['Fiches','Annales'];const isCours=i=>!EXTRA.includes(i.sec);
+const ADDL={CM:'un CM',TD:'un TD',Fiches:'une fiche',Annales:'une annale'};
 const TY={status:'Sélection avec couleurs',text:'Texte libre',number:'Nombre',date:'Date'};
 const S={fx:{confettis:true,liens:true,lecture:true},livres:new Map(),lv:'all',lcat:'',lyr:'',db:null,cours:new Map(),items:new Map(),cols:DEF_COLS,sems:new Map(),sem:null,loaded:{c:0,i:0,k:0,s:0,l:0},ready:false,q:'',msg:'',view:'all',focusNew:null,fb:null,user:null,authReady:false,authErr:'',denied:false,acces:null};
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -337,15 +340,15 @@ function renderTabs(){
  const h=t.join('');const n=$('#tabs');if(n.dataset.h!==h){n.innerHTML=h;n.dataset.h=h;n.querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})}
 }
 function overview(){
- const ids=new Set(ues().map(u=>u.id));const all=[...S.items.values()].filter(i=>ids.has(i.cours));
+ const ids=new Set(ues().map(u=>u.id));const all=[...S.items.values()].filter(i=>ids.has(i.cours)&&isCours(i));
  const pc=progCols();
  let h=`<div class="ovtop">${pc.map(c=>`<div class="kpi"><b>${pct(all,c)} %</b><span>${esc(c.label)} · « ${esc(c.opts.filter(o=>o.ok).map(o=>o.label).join(' / '))} » hors cours finis</span><div class="bar">${bar(all,c)}</div></div>`).join('')}</div>`;
- h+=`<h2>Par UE</h2><div class="cards">${ues().map(u=>{const its=itemsOf(u.id);const pg=its.reduce((a,i)=>a+(typeof i.values?.pages==='number'?i.values.pages:0),0);
-  return `<button class="card" data-act="view" data-v="${esc(u.id)}" style="--c:${col6(u.couleur)}"><h4>${esc(u.nom)}</h4><p>${esc(u.examen||'')}</p><div class="mini">${progCols(u.id).map(c=>`<span>${esc(c.label)}</span><div class="bar">${bar(its,c)}</div><em>${pct(its,c)} %</em>`).join('')}</div><p style="margin:10px 0 0">${its.filter(i=>(i.sec||'CM')==='CM').length} CM · ${its.filter(i=>(i.sec||'CM')!=='CM').length} TD${pg?' · '+pg+' pages':''}</p></button>`}).join('')}</div>`;
+ h+=`<h2>Par UE</h2><div class="cards">${ues().map(u=>{const all=itemsOf(u.id),its=all.filter(isCours);const pg=its.reduce((a,i)=>a+(typeof i.values?.pages==='number'?i.values.pages:0),0);
+  return `<button class="card" data-act="view" data-v="${esc(u.id)}" style="--c:${col6(u.couleur)}"><h4>${esc(u.nom)}</h4><p>${esc(u.examen||'')}</p><div class="mini">${progCols(u.id).map(c=>`<span>${esc(c.label)}</span><div class="bar">${bar(its,c)}</div><em>${pct(its,c)} %</em>`).join('')}</div><p style="margin:10px 0 0">${its.filter(i=>(i.sec||'CM')==='CM').length} CM · ${its.filter(i=>(i.sec||'CM')!=='CM').length} TD${[['Fiches','fiche'],['Annales','annale']].map(([s,w])=>{const n=all.filter(i=>i.sec===s).length;return n?` · ${n} ${w}${n>1?'s':''}`:''}).join('')}${pg?' · '+pg+' pages':''}</p></button>`}).join('')}</div>`;
  const fc=focusCol();const fic=S.cols.find(c=>c.id==='fi'&&c.type==='status');
  if(fc){
   const f=finiIds(fc);
-  const todo=ues().flatMap(u=>itemsOf(u.id).filter(i=>!f.includes(i.values?.[fc.id])&&!['pel','oui'].includes(i.values?.[fc.id])).map(i=>[u,i]));
+  const todo=ues().flatMap(u=>itemsOf(u.id).filter(isCours).filter(i=>!f.includes(i.values?.[fc.id])&&!['pel','oui'].includes(i.values?.[fc.id])).map(i=>[u,i]));
   h+=`<h2>Encore à apprendre · ${todo.length}</h2>`;
   h+=todo.length?`<div class="todo">${todo.map(([u,i])=>{const o=fc.opts.find(o=>o.id===i.values?.[fc.id]);const o2=fic&&fic.opts.find(o=>o.id===i.values?.[fic.id]);
    return `<div class="trow" data-i="${esc(i.id)}" style="--c:${col6(u.couleur)}"><div class="t">${esc(i.nom)}<small>${esc(u.court||u.nom)}${i.values?.prof?' · '+esc(i.values.prof):''}</small></div><button class="pill${o?'':' none'}" data-act="pick" data-c="${esc(fc.id)}" ${pillAttr(o)}>${o?esc(o.label):esc(fc.label)}</button>${fic?`<button class="pill${o2?'':' none'}" data-act="pick" data-c="${esc(fic.id)}" ${pillAttr(o2)}>${o2?esc(o2.label):esc(fic.label)}</button>`:''}</div>`}).join('')}</div>`:'<p class="empty" style="padding:20px">Tout est appris. Bravo !</p>';
@@ -360,8 +363,8 @@ function board(u){
  for(const s of secs){
   const si=its.filter(i=>(i.sec||'CM')===s);const key=u.id+'/'+s;const shut=collapsed[key];
   h+=`<section class="grp" data-g="${esc(u.id)}" data-s="${esc(s)}" style="--c:${col6(u.couleur)}">
-<div class="gh"><button class="tog" data-act="tog" aria-label="${shut?'Déplier':'Replier'}" style="color:var(--c)">${shut?'▸':'▾'}</button><h3>${esc(s)}</h3><span class="cnt">${si.length} cours</span><span class="sp"></span>${si.length?'<button class="more" data-act="secmenu" aria-label="Modifier toute la section">⋯</button>':''}</div>
-${shut?'':(si.length?table(si,cols,true,u.id):'')+`<form class="add" data-g="${esc(u.id)}" data-s="${esc(s)}"><input name="n" placeholder="+ Ajouter un ${esc(s)}" aria-label="Nouveau ${esc(s)}" autocomplete="off"><button>Ajouter</button></form>`}
+<div class="gh"><button class="tog" data-act="tog" aria-label="${shut?'Déplier':'Replier'}" style="color:var(--c)">${shut?'▸':'▾'}</button><h3>${esc(s)}</h3><span class="cnt">${si.length} ${({Fiches:'fiche',Annales:'annale'})[s]||'cours'}${si.length>1&&EXTRA.includes(s)?'s':''}</span><span class="sp"></span>${si.length?'<button class="more" data-act="secmenu" aria-label="Modifier toute la section">⋯</button>':''}</div>
+${shut?'':(si.length?table(si,cols,true,u.id):'')+`<form class="add" data-g="${esc(u.id)}" data-s="${esc(s)}"><input name="n" placeholder="+ Ajouter ${esc(ADDL[s]||s)}" aria-label="Ajouter ${esc(ADDL[s]||s)}" autocomplete="off"><button>Ajouter</button></form>`}
 </section>`;
  }
  return h;
@@ -377,7 +380,7 @@ function results(q){
 }
 function home(){
  const fc=focusCol();
- const semsH=`<div class="sems">${sems().map(s=>{const us=ues(s.id);const ids=new Set(us.map(u=>u.id));const its=[...S.items.values()].filter(i=>ids.has(i.cours));
+ const semsH=`<div class="sems">${sems().map(s=>{const us=ues(s.id);const ids=new Set(us.map(u=>u.id));const its=[...S.items.values()].filter(i=>ids.has(i.cours)&&isCours(i));
   return `<div style="position:relative"><button class="sem" data-act="opensem" data-v="${esc(s.id)}"><h4>${esc(s.nom)}</h4><p>${us.length} UE · ${its.length} cours</p>${fc&&its.length?`<div class="mini"><span>${esc(fc.label)}</span><div class="bar">${bar(its,fc)}</div><em>${pct(its,fc)} %</em></div>`:'<p>Pas encore de cours</p>'}</button><button class="more" data-act="semmenu" data-v="${esc(s.id)}" aria-label="Options du semestre" style="position:absolute;top:8px;right:8px">⋯</button></div>`}).join('')}<button class="newsem" data-act="addsem">+ Nouveau semestre</button></div>`;
  if(S.fx.lecture===false)return `<h2 style="margin-top:4px">Choisis ton semestre</h2>`+semsH;
  return `<section class="hbox"><h2>Cours</h2><p class="hsub">Choisis ton semestre</p>${semsH}</section><section class="hbox"><h2>Personnel</h2><div class="sems">${lecHome()}</div></section>`;
@@ -741,7 +744,7 @@ function pickImport(){
 const verified=u=>!!u&&(u.emailVerified||u.providerData.some(p=>p.providerId==='google.com'));
 const hasPw=()=>!!(S.user&&S.user.providerData.some(p=>p.providerId==='password'));
 const isOwner=()=>!!(S.user&&S.user.email===OWNER);
-const APPV='22 · 28 déc.';
+const APPV='23 · 29 déc.';
 function acctBar(){
  const canImport=S.db&&(isOwner()||S.db.kind==='claude'||!S.cours.size);
  return `<div class="acct"><div><h3>Mon compte</h3><p>${S.user?esc(S.user.email):'Version Claude'}</p><p class="appv">Version ${APPV}</p></div><div class="btns"><button data-act="export">Exporter mes données</button>${canImport?'<button data-act="import">Importer un fichier</button>':''}<button data-act="fx">Fonctions</button>${isOwner()?'<button data-act="access">Qui a accès</button>':''}${S.user&&!hasPw()?'<button data-act="setpw">Créer un mot de passe pour l’app</button>':''}${S.user?'<button data-act="logout">Se déconnecter</button>':''}</div>${S.user&&!hasPw()?'<p class="acnote">Dans l’app installée sur l’écran d’accueil ou le Dock, la connexion Google est souvent bloquée par Apple. Crée un mot de passe ici, puis connecte-toi dans l’app avec ton adresse e-mail et ce mot de passe.</p>':''}</div>`;
