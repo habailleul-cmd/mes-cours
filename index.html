@@ -224,6 +224,7 @@ main.bv-shake{animation:bvShake .7s}
 #tabs button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#tabs.dragging{cursor:grabbing}#tabs button.drag{opacity:.75;transform:scale(1.08);box-shadow:0 4px 14px rgba(0,0,0,.35);position:relative;z-index:2}
 #undo{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:20px;line-height:1;cursor:pointer;margin-inline-start:auto;margin-inline-end:8px}#undo:hover{background:rgba(255,255,255,.25)}#undo[hidden]{display:none}
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.chips span{font-size:13px;color:var(--mute);min-width:64px}.chips button{font:inherit;font-size:13px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}.scope{display:block}.osc{margin:2px 0 10px 4px;font-size:13px;color:var(--mute)}.osc summary{cursor:pointer;padding:4px 0}
+.cpp{margin:-4px 0 0;color:var(--mute);font-size:14px}.cpl{display:flex;flex-direction:column;gap:2px;max-height:52vh;overflow:auto}.cpi{display:flex;align-items:center;gap:10px;padding:10px 6px;border-bottom:1px solid var(--line);cursor:pointer}.cpi input{width:20px;height:20px;flex:none}.cpi span{flex:1}.cpi em{font-style:normal;font-size:12px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -606,7 +607,7 @@ function renameShort(id){
 }
 function secMenu(b,ue,sec){
  const its=itemsOf(ue).filter(i=>(i.sec||'CM')===sec);
- menu(b,stCols().filter(c=>okFor(c,ue,sec)).map(c=>({label:'Toute la colonne « '+c.label+' »…',on:()=>menu(b,c.opts.filter(o=>okFor(o,ue,sec)).map(o=>({label:o.label,sw:o,on:()=>bulk(its,c.id,o.id)})),c.label+' pour les '+its.length+' '+sec)})),'Modifier toute la section');
+ menu(b,[{label:'Choisir les colonnes affichées…',on:()=>colPick(ue,sec)}].concat(stCols().filter(c=>okFor(c,ue,sec)).map(c=>({label:'Toute la colonne « '+c.label+' »…',on:()=>menu(b,c.opts.filter(o=>okFor(o,ue,sec)).map(o=>({label:o.label,sw:o,on:()=>bulk(its,c.id,o.id)})),c.label+' pour les '+its.length+' '+sec)}))),'Modifier toute la section');
 }
 async function bulk(its,c,v){
  const cc=S.cols.find(x=>x.id===c);if(cc&&cc.opts.some(o=>o.id===v&&o.fini)&&its.some(i=>(i.values?.[c]??null)!==v))party(true);
@@ -655,7 +656,9 @@ document.addEventListener('submit',e=>{
  const fm=e.target.closest('form.add');if(!fm||fm.classList.contains('ladd'))return;e.preventDefault();
  const inp=fm.querySelector('input');const v=inp.value.trim();if(!v||!S.db)return;
  const g=fm.dataset.g,s=fm.dataset.s;const max=Math.max(0,...itemsOf(g).map(i=>i.ordre||0));
+ const first=!itemsOf(g).some(i=>(i.sec||'CM')===s);
  inp.value='';w(S.db.set('items',S.db.newId('items'),{nom:v,cours:g,sec:s,ordre:max+1,values:{}}));
+ if(first)setTimeout(()=>colPick(g,s,true),150);
 });
 $('#q').addEventListener('input',e=>{S.q=e.target.value;render()});
 
@@ -664,14 +667,30 @@ let D=[],ONLY=null,PAL=LS.get('pal','pastel');
 const PALS={pastel:['#dfe1ea','#f4a6a6','#ffcb8e','#fff1a8','#a8e6b8','#9fd8c4','#a9c8ff','#cdb6f2','#f7b6d9','#b5e8f2'],
  classique:['#c3c6d4','#c62828','#fdab3d','#ffcb00','#00c875','#0f7a43','#579bfc','#a25ddc','#ff158a','#66ccff']};
 let NEWC=false;
+// Sheet to choose which columns show in one part (CM, TD, Fiches, Annales) of one subject. Opens by itself on the first line of a part.
+function colPick(g,s,first){const u=S.cours.get(g);if(!u)return;const key=g+'/'+s;
+ const cs=colsFor(g).filter(c=>!c.secs||c.secs.includes(s));const el=$('#bk');
+ el.innerHTML=`<form class="sheet bks cps" autocomplete="off"><h2>${first?'Personnalise ce tableau':'Colonnes affichées'}</h2>
+<p class="cpp">${esc(s)} · ${esc(u.court||u.nom)}. ${first?'Coche les colonnes que tu veux voir ici. Ça ne change que ce tableau.':'Ça ne change que ce tableau.'}</p>
+<div class="cpl">${cs.map(c=>`<label class="cpi"><input type="checkbox" value="${esc(c.id)}" ${(c.hide||[]).includes(key)?'':'checked'}><span>${esc(c.label)}</span><em>${esc(TY[c.type]||'')}</em></label>`).join('')||'<p>Aucune colonne pour l’instant.</p>'}</div>
+<button type="button" class="bklink" data-cp="new">+ Créer une nouvelle colonne pour ce tableau</button>
+<div class="bkb"><button type="button" data-cp="close">${first?'Plus tard':'Annuler'}</button><button class="pri">Enregistrer</button></div></form>`;
+ el.hidden=false;
+ const save=()=>{const on=new Set([...el.querySelectorAll('.cpi input:checked')].map(i=>i.value));
+  for(const c of S.cols){if(!cs.some(x=>x.id===c.id))continue;const st=new Set(c.hide||[]);on.has(c.id)?st.delete(key):st.add(key);if(st.size)c.hide=[...st];else delete c.hide}
+  S.cols=sanitizeCols(S.cols);render();if(S.db)w(S.db.set('config','colonnes',{list:S.cols}))};
+ el.querySelector('form').onsubmit=e=>{e.preventDefault();save();el.hidden=true;el.innerHTML=''};
+ el.onclick=e=>{const a=e.target.closest('[data-cp]')?.dataset.cp;if(e.target===el||a==='close'){el.hidden=true;el.innerHTML=''}
+  else if(a==='new'){save();el.hidden=true;el.innerHTML='';openCfg(null,g,s)}};
+}
 // Hide or show one column in one section of one UE (key = "ueId/Section").
 function colRestore(d){const at=DEF_COLS.indexOf(d);const l=[...S.cols];let k=l.findIndex(c=>DEF_COLS.findIndex(x=>x.id===c.id)>at);if(k<0)k=l.length;
  l.splice(k,0,JSON.parse(JSON.stringify(d)));S.cols=sanitizeCols(l);render();if(S.db)w(S.db.set('config','colonnes',{list:S.cols}));toast('« '+d.label+' » remise, avec ce qui était rempli dedans')}
 function colHide(id,key,on){const c=S.cols.find(c=>c.id===id);if(!c)return;const s=new Set(c.hide||[]);on?s.add(key):s.delete(key);
  if(s.size)c.hide=[...s];else delete c.hide;S.cols=sanitizeCols(S.cols);render();if(S.db)w(S.db.set('config','colonnes',{list:S.cols}));
  toast(on?'« '+c.label+' » masquée ici. Le + en fin de ligne la réaffiche.':'« '+c.label+' » réaffichée')}
-function openCfg(only,newFor){D=JSON.parse(JSON.stringify(S.cols));NEWC=!!newFor;
- if(newFor){const nc={id:'c'+uid(),label:'',type:'text',ues:[newFor]};D.push(nc);only=nc.id}
+function openCfg(only,newFor,newSec){D=JSON.parse(JSON.stringify(S.cols));NEWC=!!newFor;
+ if(newFor){const nc={id:'c'+uid(),label:'',type:'text',ues:[newFor],...(newSec?{secs:[newSec]}:{})};D.push(nc);only=nc.id}
  ONLY=only||null;const c=ONLY&&D.find(c=>c.id===ONLY);
  $('#cfgt').textContent=NEWC?'Nouvelle colonne':c?'Colonne « '+c.label+' »':'Colonnes et statuts';
  $('#cfgp').textContent=NEWC?'Donne-lui un nom, choisis son type et les UE où elle apparaît.':c?'Renomme la colonne, choisis où elle apparaît, modifie ses catégories et leurs couleurs, ou supprime-la.':"Toutes tes colonnes. Chacune peut apparaître dans toutes les UE ou dans une seule. Le vert clair compte dans le %, « Fini ! » en sort.";
@@ -792,7 +811,7 @@ function pickImport(){
 const verified=u=>!!u&&(u.emailVerified||u.providerData.some(p=>p.providerId==='google.com'));
 const hasPw=()=>!!(S.user&&S.user.providerData.some(p=>p.providerId==='password'));
 const isOwner=()=>!!(S.user&&S.user.email===OWNER);
-const APPV='27 · 29 déc.';
+const APPV='28 · 29 déc.';
 function acctBar(){
  const canImport=S.db&&(isOwner()||S.db.kind==='claude'||!S.cours.size);
  return `<div class="acct"><div><h3>Mon compte</h3><p>${S.user?esc(S.user.email):'Version Claude'}</p><p class="appv">Version ${APPV}</p></div><div class="btns"><button data-act="export">Exporter mes données</button>${canImport?'<button data-act="import">Importer un fichier</button>':''}<button data-act="fx">Fonctions</button>${isOwner()?'<button data-act="access">Qui a accès</button>':''}${S.user&&!hasPw()?'<button data-act="setpw">Créer un mot de passe pour l’app</button>':''}${S.user?'<button data-act="logout">Se déconnecter</button>':''}</div>${S.user&&!hasPw()?'<p class="acnote">Dans l’app installée sur l’écran d’accueil ou le Dock, la connexion Google est souvent bloquée par Apple. Crée un mot de passe ici, puis connecte-toi dans l’app avec ton adresse e-mail et ce mot de passe.</p>':''}</div>`;
