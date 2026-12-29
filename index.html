@@ -223,6 +223,7 @@ main.bv-shake{animation:bvShake .7s}
 .keep{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:var(--mute);min-height:40px;cursor:pointer}.keep input{width:20px;height:20px;accent-color:var(--acc)}
 #tabs button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#tabs.dragging{cursor:grabbing}#tabs button.drag{opacity:.75;transform:scale(1.08);box-shadow:0 4px 14px rgba(0,0,0,.35);position:relative;z-index:2}
 #undo{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:20px;line-height:1;cursor:pointer;margin-inline-start:auto;margin-inline-end:8px}#undo:hover{background:rgba(255,255,255,.25)}#undo[hidden]{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.chips span{font-size:13px;color:var(--mute);min-width:64px}.chips button{font:inherit;font-size:13px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}.scope{display:block}.osc{margin:2px 0 10px 4px;font-size:13px;color:var(--mute)}.osc summary{cursor:pointer;padding:4px 0}
 </style>
 </head>
 <body>
@@ -286,7 +287,10 @@ const focusCol=()=>S.cols.find(c=>c.id==='ap'&&c.type==='status')||stCols()[0];
 const okIds=c=>c.opts.filter(o=>o.ok).map(o=>o.id);
 // a column with `ues` only shows in those UE; without it, in every UE
 const colsFor=g=>S.cols.filter(c=>!c.ues||c.ues.includes(g));
-const progCols=g=>stCols().filter(c=>c.opts.some(o=>o.ok)&&(!c.ues||(g&&c.ues.includes(g))));
+const progCols=g=>stCols().filter(c=>c.opts.some(o=>o.ok)&&(!c.ues||(g&&c.ues.includes(g)))&&(!c.secs||c.secs.some(s=>!EXTRA.includes(s))));
+// Where a column or a choice applies: ues = subjects, secs = parts (CM, TD, Fiches, Annales); missing = everywhere.
+const okFor=(x,ue,sec)=>(!x.ues||x.ues.includes(ue))&&(!x.secs||x.secs.includes(sec));
+const optsFor=(c,it,keep)=>c.opts.filter(o=>o.id===keep||!it||okFor(o,it.cours,it.sec||'CM'));
 const semOf=u=>u.sem||'s5';
 const sems=()=>[...S.sems.values()].sort(byOrd);
 const ues=(sem=S.sem)=>[...S.cours.values()].filter(u=>semOf(u)===sem).sort(byOrd);
@@ -295,8 +299,8 @@ const itemsOf=id=>[...S.items.values()].filter(i=>i.cours===id).sort(byOrd);
 const pct=(its,c)=>{const f=finiIds(c),k=okIds(c);const rest=its.filter(i=>!f.includes(i.values?.[c.id]));if(!rest.length)return 100;return Math.round(rest.filter(i=>k.includes(i.values?.[c.id])).length/rest.length*100)};
 
 function sanitizeCols(l){
- return l.filter(c=>c&&typeof c.id==='string'&&TY[c.type]).map(c=>({id:c.id,label:String(c.label||'Colonne'),type:c.type,...(Array.isArray(c.ues)&&c.ues.length?{ues:c.ues.filter(x=>typeof x==='string')}:{}),...(Array.isArray(c.hide)&&c.hide.length?{hide:c.hide.filter(x=>typeof x==='string')}:{}),
-  ...(c.type==='status'?{opts:(Array.isArray(c.opts)?c.opts:[]).filter(o=>o&&typeof o.id==='string').map(o=>({id:o.id,label:String(o.label||'Statut'),color:col6(o.color),...(o.fini?{fini:true}:{}),...(o.ok?{ok:true}:{})}))}:{})}));
+ return l.filter(c=>c&&typeof c.id==='string'&&TY[c.type]).map(c=>({id:c.id,label:String(c.label||'Colonne'),type:c.type,...(Array.isArray(c.ues)&&c.ues.length?{ues:c.ues.filter(x=>typeof x==='string')}:{}),...(Array.isArray(c.hide)&&c.hide.length?{hide:c.hide.filter(x=>typeof x==='string')}:{}),...(Array.isArray(c.secs)&&c.secs.length?{secs:c.secs.filter(x=>typeof x==='string')}:{}),
+  ...(c.type==='status'?{opts:(Array.isArray(c.opts)?c.opts:[]).filter(o=>o&&typeof o.id==='string').map(o=>({id:o.id,label:String(o.label||'Statut'),color:col6(o.color),...(o.fini?{fini:true}:{}),...(o.ok?{ok:true}:{}),...(Array.isArray(o.ues)&&o.ues.length?{ues:o.ues.filter(x=>typeof x==='string')}:{}),...(Array.isArray(o.secs)&&o.secs.length?{secs:o.secs.filter(x=>typeof x==='string')}:{})}))}:{})}));
 }
 function setSync(s,t){const e=$('#sync');e.dataset.s=s;e.querySelector('span').textContent=t||({ok:'Synchronisé',save:'Enregistrement…',err:'Problème de synchronisation',wait:'Connexion…'}[s])}
 async function w(p){setSync('save');try{await p;setSync('ok')}catch(e){
@@ -366,7 +370,7 @@ function board(u){
   const si=its.filter(i=>(i.sec||'CM')===s);const key=u.id+'/'+s;const shut=collapsed[key];
   h+=`<section class="grp" data-g="${esc(u.id)}" data-s="${esc(s)}" style="--c:${col6(u.couleur)}">
 <div class="gh"><button class="tog" data-act="tog" aria-label="${shut?'Déplier':'Replier'}" style="color:var(--c)">${shut?'▸':'▾'}</button><h3>${esc(s)}</h3><span class="cnt">${si.length} ${({Fiches:'fiche',Annales:'annale'})[s]||'cours'}${si.length>1&&EXTRA.includes(s)?'s':''}</span><span class="sp"></span>${si.length?'<button class="more" data-act="secmenu" aria-label="Modifier toute la section">⋯</button>':''}</div>
-${shut?'':(si.length?table(si,cols.filter(c=>!(c.hide||[]).includes(key)),true,u.id):'')+`<form class="add" data-g="${esc(u.id)}" data-s="${esc(s)}"><input name="n" placeholder="+ Ajouter ${esc(ADDL[s]||s)}" aria-label="Ajouter ${esc(ADDL[s]||s)}" autocomplete="off"><button>Ajouter</button></form>`}
+${shut?'':(si.length?table(si,cols.filter(c=>(!c.secs||c.secs.includes(s))&&!(c.hide||[]).includes(key)),true,u.id):'')+`<form class="add" data-g="${esc(u.id)}" data-s="${esc(s)}"><input name="n" placeholder="+ Ajouter ${esc(ADDL[s]||s)}" aria-label="Ajouter ${esc(ADDL[s]||s)}" autocomplete="off"><button>Ajouter</button></form>`}
 </section>`;
  }
  return h;
@@ -602,7 +606,7 @@ function renameShort(id){
 }
 function secMenu(b,ue,sec){
  const its=itemsOf(ue).filter(i=>(i.sec||'CM')===sec);
- menu(b,stCols().map(c=>({label:'Toute la colonne « '+c.label+' »…',on:()=>menu(b,c.opts.map(o=>({label:o.label,sw:o,on:()=>bulk(its,c.id,o.id)})),c.label+' pour les '+its.length+' '+sec)})),'Modifier toute la section');
+ menu(b,stCols().filter(c=>okFor(c,ue,sec)).map(c=>({label:'Toute la colonne « '+c.label+' »…',on:()=>menu(b,c.opts.filter(o=>okFor(o,ue,sec)).map(o=>({label:o.label,sw:o,on:()=>bulk(its,c.id,o.id)})),c.label+' pour les '+its.length+' '+sec)})),'Modifier toute la section');
 }
 async function bulk(its,c,v){
  const cc=S.cols.find(x=>x.id===c);if(cc&&cc.opts.some(o=>o.id===v&&o.fini)&&its.some(i=>(i.values?.[c]??null)!==v))party(true);
@@ -618,7 +622,7 @@ document.addEventListener('click',e=>{
  else if(a==='tog'){const k=sec.dataset.g+'/'+sec.dataset.s;collapsed[k]=!collapsed[k];LS.set('collapsed2',collapsed);render()}
  else if(a==='pick'){const c=S.cols.find(c=>c.id===b.dataset.c),id=rowEl.dataset.i;if(!c)return;
   const prev=S.items.get(id)?.values?.[c.id]??null;const ch=v=>{if(prev===v)return;setVal(id,c.id,v);const o=c.opts.find(o=>o.id===v);if(o&&o.fini)party(true);toast(c.label+' : '+(o?o.label:'effacé'),()=>setVal(id,c.id,prev))};
-  menu(b,[...c.opts.map(o=>({label:o.label,sw:o,on:()=>ch(o.id)})),{label:'Effacer',on:()=>ch(null)},{label:'Modifier les catégories…',on:()=>openCfg(c.id)}],c.label)}
+  menu(b,[...optsFor(c,S.items.get(id),prev).map(o=>({label:o.label,sw:o,on:()=>ch(o.id)})),{label:'Effacer',on:()=>ch(null)},{label:'Modifier les catégories…',on:()=>openCfg(c.id)}],c.label)}
  else if(a==='nmmenu')nameMenu(b,rowEl.dataset.i);
  else if(a==='del')delItem(rowEl.dataset.i);
  else if(a==='uemenu')ueMenu(b,S.view);
@@ -672,13 +676,18 @@ function openCfg(only,newFor){D=JSON.parse(JSON.stringify(S.cols));NEWC=!!newFor
  $('#cfgt').textContent=NEWC?'Nouvelle colonne':c?'Colonne « '+c.label+' »':'Colonnes et statuts';
  $('#cfgp').textContent=NEWC?'Donne-lui un nom, choisis son type et les UE où elle apparaît.':c?'Renomme la colonne, choisis où elle apparaît, modifie ses catégories et leurs couleurs, ou supprime-la.':"Toutes tes colonnes. Chacune peut apparaître dans toutes les UE ou dans une seule. Le vert clair compte dans le %, « Fini ! » en sort.";
  $('#cfga').hidden=!!c;drawCfg();$('#cfg').hidden=false;if(NEWC)$('#cfgbody input[data-k=label]')?.focus()}
+const OPENSC=new Set();
 function drawCfg(){
- const scope=c=>`<label class="scope">Afficher dans <select data-k="scope"><option value="">Toutes les UE</option>${ues().map(u=>`<option value="${esc(u.id)}" ${c.ues&&c.ues[0]===u.id?'selected':''}>Seulement ${esc(u.court||u.nom)}</option>`).join('')}</select></label>`;
+ const chips=(x,a,oi)=>{const at=oi==null?'':` data-oi="${oi}"`;const us=ues();
+  return `<div class="chips"><span>Matières</span><button data-a="${a}u"${at} data-u="" aria-pressed="${!x.ues}">Toutes</button>${us.map(u=>`<button data-a="${a}u"${at} data-u="${esc(u.id)}" aria-pressed="${!!x.ues&&x.ues.includes(u.id)}">${esc(u.court||u.nom)}</button>`).join('')}</div>
+<div class="chips"><span>Parties</span><button data-a="${a}s"${at} data-s="" aria-pressed="${!x.secs}">Toutes</button>${SECS.map(s=>`<button data-a="${a}s"${at} data-s="${s}" aria-pressed="${!!x.secs&&x.secs.includes(s)}">${s}</button>`).join('')}</div>`};
+ const where=x=>{const n=[x.ues?x.ues.map(id=>{const u=S.cours.get(id);return u?u.court||u.nom:null}).filter(Boolean).join(', '):'toutes les matières',x.secs?x.secs.join(', '):'toutes les parties'];return n.join(' · ')};
+ const scope=c=>`<div class="scope">${chips(c,'c')}</div>`;
  const anySt=D.some(c=>(!ONLY||c.id===ONLY)&&c.type==='status');
  $('#cfgbody').innerHTML=(anySt?`<div class="pal"><button data-a="pal" data-p="pastel" aria-pressed="${PAL==='pastel'}">Couleurs pastel</button><button data-a="pal" data-p="classique" aria-pressed="${PAL==='classique'}">Couleurs classiques</button></div>`:'')+D.map((c,ci)=>ONLY&&c.id!==ONLY?'':`<div class="cc" data-ci="${ci}">
 <div class="ccr"><input data-k="label" value="${esc(c.label)}" placeholder="Nom de la colonne" aria-label="Nom de la colonne">${NEWC?'':`<span class="ty">${TY[c.type]}</span>`}${ONLY?'':'<button data-a="up" aria-label="Monter">↑</button><button data-a="down" aria-label="Descendre">↓</button>'}${NEWC?'':'<button data-a="rm" class="danger">Supprimer partout</button>'}</div>
 ${NEWC?`<div class="tys">${Object.keys(TY).map(t=>`<button data-a="ty" data-t="${t}" aria-pressed="${c.type===t}">${TY[t]}</button>`).join('')}</div>`:''}${scope(c)}
-${c.type==='status'?`<div class="opts">${c.opts.map((o,oi)=>`<div class="opt" data-oi="${oi}"><input type="color" data-k="color" value="${col6(o.color)}" aria-label="Couleur"><input data-k="olabel" value="${esc(o.label)}" aria-label="Nom du statut"><label><input type="checkbox" data-k="ok" ${o.ok?'checked':''}> compte dans le %</label><label><input type="checkbox" data-k="fini" ${o.fini?'checked':''}> fini (sort du %, confettis)</label><button data-a="oup" aria-label="Monter">↑</button><button data-a="odown" aria-label="Descendre">↓</button><button data-a="orm" class="danger" aria-label="Supprimer ce statut">×</button></div><div class="sws" data-oi="${oi}">${PALS[PAL].map(s=>`<button data-a="sw" data-col="${s}" style="background:${s}" aria-label="Couleur ${s}" aria-pressed="${col6(o.color).toLowerCase()===s}"></button>`).join('')}</div>`).join('')}<button data-a="oadd">+ Ajouter une catégorie</button></div>`:''}
+${c.type==='status'?`<div class="opts">${c.opts.map((o,oi)=>`<div class="opt" data-oi="${oi}"><input type="color" data-k="color" value="${col6(o.color)}" aria-label="Couleur"><input data-k="olabel" value="${esc(o.label)}" aria-label="Nom du statut"><label><input type="checkbox" data-k="ok" ${o.ok?'checked':''}> compte dans le %</label><label><input type="checkbox" data-k="fini" ${o.fini?'checked':''}> fini (sort du %, confettis)</label><button data-a="oup" aria-label="Monter">↑</button><button data-a="odown" aria-label="Descendre">↓</button><button data-a="orm" class="danger" aria-label="Supprimer ce statut">×</button></div><div class="sws" data-oi="${oi}">${PALS[PAL].map(s=>`<button data-a="sw" data-col="${s}" style="background:${s}" aria-label="Couleur ${s}" aria-pressed="${col6(o.color).toLowerCase()===s}"></button>`).join('')}</div><details class="osc" data-key="${ci}/${oi}" ${OPENSC.has(ci+'/'+oi)?'open':''}><summary>Disponible dans : ${esc(where(o))}</summary>${chips(o,'o',oi)}</details>`).join('')}<button data-a="oadd">+ Ajouter une catégorie</button></div>`:''}
 </div>`).join('')||'<p>Aucune colonne.</p>';
 }
 $('#cfg').addEventListener('input',e=>{
@@ -687,6 +696,7 @@ $('#cfg').addEventListener('input',e=>{
  else if(k==='scope'){if(t.value)c.ues=[t.value];else delete c.ues}
  else{const o=c.opts[+t.closest('.opt').dataset.oi];if(k==='olabel')o.label=t.value;if(k==='color')o.color=t.value;if(k==='fini'||k==='ok'){if(t.checked)o[k]=true;else delete o[k]}}
 });
+$('#cfg').addEventListener('toggle',e=>{const d=e.target;if(d.classList?.contains('osc')){d.open?OPENSC.add(d.dataset.key):OPENSC.delete(d.dataset.key)}},true);
 $('#cfg').addEventListener('click',e=>{
  if(e.target.id==='cfg'){$('#cfg').hidden=true;return}
  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;const cc=b.closest('.cc');const ci=cc?+cc.dataset.ci:-1;
@@ -696,8 +706,10 @@ $('#cfg').addEventListener('click',e=>{
  if(a==='up'&&ci>0)[D[ci-1],D[ci]]=[D[ci],D[ci-1]];
  if(a==='down'&&ci<D.length-1)[D[ci+1],D[ci]]=[D[ci],D[ci+1]];
  if(a==='rm'){D.splice(ci,1);if(ONLY){S.cols=sanitizeCols(D);$('#cfg').hidden=true;render();if(S.db)w(S.db.set('config','colonnes',{list:S.cols}));return}}
+ if(a==='cu'||a==='cs'||a==='ou'||a==='os'){const c=D[ci];const x=a[0]==='o'?c.opts[+b.dataset.oi]:c;const k=a[1]==='u'?'ues':'secs';const v=a[1]==='u'?b.dataset.u:b.dataset.s;
+  if(!v)delete x[k];else{const s=new Set(x[k]||[]);s.has(v)?s.delete(v):s.add(v);if(s.size)x[k]=[...s];else delete x[k]}}
  if(a==='ty'){const c=D[ci];c.type=b.dataset.t;if(c.type==='status'&&!c.opts)c.opts=[{id:uid(),label:'À faire',color:R},{id:uid(),label:'En cours',color:O},{id:uid(),label:'Fait',color:V,ok:true},{id:uid(),label:'Fini !',color:DV,fini:true}];if(c.type!=='status')delete c.opts;if(!c.label.trim()||Object.values(TY).includes(c.label))c.label=TY[c.type]}
- if(a==='oadd')D[ci].opts.push({id:uid(),label:'Nouvelle catégorie',color:PALS[PAL][D[ci].opts.length%PALS[PAL].length]});
+ if(a==='oadd'){D[ci].opts.push({id:uid(),label:'Nouvelle catégorie',color:PALS[PAL][D[ci].opts.length%PALS[PAL].length]});OPENSC.add(ci+'/'+(D[ci].opts.length-1))}
  if(a==='orm')D[ci].opts.splice(+b.closest('.opt').dataset.oi,1);
  if(a==='pal'){PAL=b.dataset.p;LS.set('pal',PAL)}
  if(a==='sw')D[ci].opts[+b.closest('.sws').dataset.oi].color=b.dataset.col;
@@ -780,7 +792,7 @@ function pickImport(){
 const verified=u=>!!u&&(u.emailVerified||u.providerData.some(p=>p.providerId==='google.com'));
 const hasPw=()=>!!(S.user&&S.user.providerData.some(p=>p.providerId==='password'));
 const isOwner=()=>!!(S.user&&S.user.email===OWNER);
-const APPV='26 · 29 déc.';
+const APPV='27 · 29 déc.';
 function acctBar(){
  const canImport=S.db&&(isOwner()||S.db.kind==='claude'||!S.cours.size);
  return `<div class="acct"><div><h3>Mon compte</h3><p>${S.user?esc(S.user.email):'Version Claude'}</p><p class="appv">Version ${APPV}</p></div><div class="btns"><button data-act="export">Exporter mes données</button>${canImport?'<button data-act="import">Importer un fichier</button>':''}<button data-act="fx">Fonctions</button>${isOwner()?'<button data-act="access">Qui a accès</button>':''}${S.user&&!hasPw()?'<button data-act="setpw">Créer un mot de passe pour l’app</button>':''}${S.user?'<button data-act="logout">Se déconnecter</button>':''}</div>${S.user&&!hasPw()?'<p class="acnote">Dans l’app installée sur l’écran d’accueil ou le Dock, la connexion Google est souvent bloquée par Apple. Crée un mot de passe ici, puis connecte-toi dans l’app avec ton adresse e-mail et ce mot de passe.</p>':''}</div>`;
