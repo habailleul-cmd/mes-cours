@@ -272,6 +272,8 @@ const SECS=['CM','TD','Fiches','Annales'];
 // Fiches and Annales have their own progress, kept out of the course % and the "to learn" list.
 const EXTRA=['Fiches','Annales'];const isCours=i=>!EXTRA.includes(i.sec);
 const ADDL={CM:'un CM',TD:'un TD',Fiches:'une fiche',Annales:'une annale'};
+// A number cell also takes a mark like 8/10 or 13,5/20 (kept as text).
+const FRAC=/^\s*(\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)\s*$/;const isFrac=v=>typeof v==='string'&&FRAC.test(v);
 const TY={status:'Sélection avec couleurs',text:'Texte libre',number:'Nombre',date:'Date'};
 const S={fx:{confettis:true,liens:true,lecture:true},livres:new Map(),lv:'all',lcat:'',lyr:'',db:null,cours:new Map(),items:new Map(),cols:DEF_COLS,sems:new Map(),sem:null,loaded:{c:0,i:0,k:0,s:0,l:0},ready:false,q:'',msg:'',view:'all',focusNew:null,fb:null,user:null,authReady:false,authErr:'',denied:false,acces:null};
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -317,7 +319,7 @@ function cell(i,c){
  const v=i.values?.[c.id];const l=esc(c.label);
  if(c.type==='status'){const o=c.opts.find(o=>o.id===v);return `<td data-l="${l}"><button class="pill${o?'':' none'}" data-act="pick" data-c="${esc(c.id)}" ${pillAttr(o)}>${o?esc(o.label):'+'}</button></td>`}
  if(c.type==='date')return `<td data-l="${l}"><input type="date" data-f="v" data-c="${esc(c.id)}" value="${/^\d{4}-\d\d-\d\d$/.test(v||'')?v:''}" aria-label="${l}"></td>`;
- if(c.type==='number')return `<td class="num" data-l="${l}"><input type="text" inputmode="decimal" data-f="v" data-t="n" data-c="${esc(c.id)}" value="${typeof v==='number'?v:''}" aria-label="${l}"></td>`;
+ if(c.type==='number')return `<td class="num" data-l="${l}"><input type="text" inputmode="${c.id==='lu'||c.id==='pages'?'decimal':'text'}" data-f="v" data-t="n" data-c="${esc(c.id)}" value="${typeof v==='number'?v:isFrac(v)?esc(v):''}" aria-label="${l}"></td>`;
  return `<td data-l="${l}"><input data-f="v" data-c="${esc(c.id)}" value="${esc(v)}" aria-label="${l}"></td>`;
 }
 const DOCIC='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V9h5.5zM8 13h8v1.6H8zm0 3.4h8V18H8z"/></svg>';
@@ -327,7 +329,9 @@ const row=(i,cols)=>`<tr data-i="${esc(i.id)}"><td class="nm" data-l="Intitulé"
 function sumRow(its,cols){
  return `<tr class="sum"><td class="nm"></td>${cols.map(c=>{
   if(c.type==='status')return `<td data-l="${esc(c.label)}">${its.length?`<div class="bar">${bar(its,c)}</div>`:''}</td>`;
-  if(c.type==='number'){const s=its.reduce((a,i)=>a+(typeof i.values?.[c.id]==='number'?i.values[c.id]:0),0);return `<td data-l="${esc(c.label)}">${s||''}</td>`}
+  if(c.type==='number'){const fr=its.map(i=>i.values?.[c.id]).filter(isFrac).map(v=>v.split('/').map(x=>Number(x.replace(',','.')))).filter(([a,b])=>b>0);
+   if(fr.length){const m=fr.reduce((a,[x,y])=>a+x/y,0)/fr.length;return `<td data-l="${esc(c.label)}" title="Moyenne des notes">moy. ${Math.round(m*100)} %</td>`}
+   const s=its.reduce((a,i)=>a+(typeof i.values?.[c.id]==='number'?i.values[c.id]:0),0);return `<td data-l="${esc(c.label)}">${s||''}</td>`}
   return '<td></td>'}).join('')}<td></td></tr>`;
 }
 function table(its,cols,withSum,g){
@@ -650,7 +654,7 @@ document.addEventListener('change',e=>{
  else if(f==='exam'){const v=t.value.trim();const u=S.cours.get(S.view);if(u&&v!==(u.examen||''))w(S.db.update('cours',u.id,{examen:v}))}
  else{const id=t.closest('[data-i]').dataset.i;const it=S.items.get(id);if(!it)return;
   if(f==='name'){const v=t.value.trim()||'Sans titre';if(v!==it.nom)w(S.db.update('items',id,{nom:v}))}
-  else if(f==='v'){let v=t.value.trim();if(t.dataset.t==='n'){v=v===''?null:Number(v.replace(',','.'));if(Number.isNaN(v)){t.value=it.values?.[t.dataset.c]??'';return}}setVal(id,t.dataset.c,v||v===0?v:null)}}
+  else if(f==='v'){let v=t.value.trim();if(t.dataset.t==='n'){const fr=v.match(FRAC);if(fr){setVal(id,t.dataset.c,fr[1]+'/'+fr[2]);return}v=v===''?null:Number(v.replace(',','.'));if(Number.isNaN(v)){t.value=it.values?.[t.dataset.c]??'';return}}setVal(id,t.dataset.c,v||v===0?v:null)}}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('#view input[data-f]')){e.preventDefault();e.target.blur()}});
 document.addEventListener('submit',e=>{
@@ -813,7 +817,7 @@ function pickImport(){
 const verified=u=>!!u&&(u.emailVerified||u.providerData.some(p=>p.providerId==='google.com'));
 const hasPw=()=>!!(S.user&&S.user.providerData.some(p=>p.providerId==='password'));
 const isOwner=()=>!!(S.user&&S.user.email===OWNER);
-const APPV='30 · 29 déc.';
+const APPV='31 · 29 déc.';
 function acctBar(){
  const canImport=S.db&&(isOwner()||S.db.kind==='claude'||!S.cours.size);
  return `<div class="acct"><div><h3>Mon compte</h3><p>${S.user?esc(S.user.email):'Version Claude'}</p><p class="appv">Version ${APPV}</p></div><div class="btns"><button data-act="export">Exporter mes données</button>${canImport?'<button data-act="import">Importer un fichier</button>':''}<button data-act="fx">Fonctions</button>${isOwner()?'<button data-act="access">Qui a accès</button>':''}${S.user&&!hasPw()?'<button data-act="setpw">Créer un mot de passe pour l’app</button>':''}${S.user?'<button data-act="logout">Se déconnecter</button>':''}</div>${S.user&&!hasPw()?'<p class="acnote">Dans l’app installée sur l’écran d’accueil ou le Dock, la connexion Google est souvent bloquée par Apple. Crée un mot de passe ici, puis connecte-toi dans l’app avec ton adresse e-mail et ce mot de passe.</p>':''}</div>`;
