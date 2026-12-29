@@ -221,6 +221,7 @@ main.bv-shake{animation:bvShake .7s}
 .eform{display:flex;flex-direction:column;gap:8px}.eform input{min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--card);color:var(--ink)}.alt{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px}.alt button{border:0;background:none;color:var(--acc);font:inherit;font-size:14px;cursor:pointer;padding:6px;min-height:44px}.aerr{color:#ff8a8a;min-height:1em;font-size:14px}
 .acnote{flex-basis:100%;margin:4px 0 0;color:var(--mute);font-size:13px;line-height:1.4}.auth .acnote{text-align:center}
 .keep{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:var(--mute);min-height:40px;cursor:pointer}.keep input{width:20px;height:20px;accent-color:var(--acc)}
+#tabs button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#tabs.dragging{cursor:grabbing}#tabs button.drag{opacity:.75;transform:scale(1.08);box-shadow:0 4px 14px rgba(0,0,0,.35);position:relative;z-index:2}
 </style>
 </head>
 <body>
@@ -502,9 +503,33 @@ function addUe(){
  if(!S.db||!S.ready)return;const nid=S.db.newId('cours');const max=Math.max(0,...ues().map(g=>g.ordre||0));
  S.focusNew=nid;S.view=nid;LS.set('view:'+S.sem,nid);w(S.db.set('cours',nid,{nom:'Nouvelle UE',court:'Nouvelle UE',couleur:GC[S.cours.size%GC.length],ordre:max+1,examen:'',sem:S.sem}));
 }
-function moveUe(id,dir){
- const order=ues().map(g=>g.id);const k=order.indexOf(id),j=k+dir;if(j<0||j>=order.length)return;[order[k],order[j]]=[order[j],order[k]];
+function saveUeOrder(order){
  (async()=>{setSync('save');try{for(let n=0;n<order.length;n++){const g=S.cours.get(order[n]);if(g&&g.ordre!==n+1)await S.db.update('cours',order[n],{ordre:n+1})}setSync('ok')}catch(e){setSync('err');console.error(e)}})();
+}
+// Drag a UE tab to reorder: mouse drags after 6 px, touch after a 350 ms press.
+(()=>{
+ let d=null,noClick=false;const tabs=()=>$('#tabs');
+ const ueBtn=t=>{const b=t.closest?.('#tabs button[data-act="view"]');return b&&b.dataset.v!=='all'?b:null};
+ const begin=()=>{d.on=true;d.b.classList.add('drag');tabs().classList.add('dragging');navigator.vibrate?.(15)};
+ tabs().addEventListener('pointerdown',e=>{const b=ueBtn(e.target);if(!b||e.button>0)return;
+  d={b,x:e.clientX,y:e.clientY,on:false,id:e.pointerId,touch:e.pointerType!=='mouse'};
+  if(d.touch)d.t=setTimeout(()=>{if(d&&!d.on)begin()},350)});
+ window.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;
+  if(!d.on){if(Math.hypot(dx,dy)>6){if(d.touch){clearTimeout(d.t);d=null;return}begin()}else return}
+  const n=tabs(),r=n.getBoundingClientRect();if(e.clientX<r.left+30)n.scrollLeft-=12;else if(e.clientX>r.right-30)n.scrollLeft+=12;
+  const o=document.elementFromPoint(Math.min(Math.max(e.clientX,r.left+2),r.right-2),r.top+r.height/2);const t=o&&ueBtn(o);
+  if(t&&t!==d.b){const tr=t.getBoundingClientRect();n.insertBefore(d.b,e.clientX<tr.left+tr.width/2?t:t.nextSibling)}});
+ const end=e=>{if(!d||e.pointerId!==d.id)return;clearTimeout(d.t);
+  if(d.on){noClick=true;setTimeout(()=>noClick=false,50);d.b.classList.remove('drag');tabs().classList.remove('dragging');
+   const order=[...tabs().querySelectorAll('button[data-act="view"]')].map(b=>b.dataset.v).filter(v=>v!=='all');tabs().dataset.h='';saveUeOrder(order)}
+  d=null};
+ window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);
+ tabs().addEventListener('touchmove',e=>{if(d&&d.on)e.preventDefault()},{passive:false});
+ tabs().addEventListener('contextmenu',e=>{if(d)e.preventDefault()});
+ tabs().addEventListener('click',e=>{if(noClick){e.stopPropagation();e.preventDefault()}},true);
+})();
+function moveUe(id,dir){
+ const order=ues().map(g=>g.id);const k=order.indexOf(id),j=k+dir;if(j<0||j>=order.length)return;[order[k],order[j]]=[order[j],order[k]];saveUeOrder(order);
 }
 function ueMenu(b,id){
  const u=S.cours.get(id);if(!u)return;const n=itemsOf(id).length;
@@ -744,7 +769,7 @@ function pickImport(){
 const verified=u=>!!u&&(u.emailVerified||u.providerData.some(p=>p.providerId==='google.com'));
 const hasPw=()=>!!(S.user&&S.user.providerData.some(p=>p.providerId==='password'));
 const isOwner=()=>!!(S.user&&S.user.email===OWNER);
-const APPV='23 · 29 déc.';
+const APPV='24 · 29 déc.';
 function acctBar(){
  const canImport=S.db&&(isOwner()||S.db.kind==='claude'||!S.cours.size);
  return `<div class="acct"><div><h3>Mon compte</h3><p>${S.user?esc(S.user.email):'Version Claude'}</p><p class="appv">Version ${APPV}</p></div><div class="btns"><button data-act="export">Exporter mes données</button>${canImport?'<button data-act="import">Importer un fichier</button>':''}<button data-act="fx">Fonctions</button>${isOwner()?'<button data-act="access">Qui a accès</button>':''}${S.user&&!hasPw()?'<button data-act="setpw">Créer un mot de passe pour l’app</button>':''}${S.user?'<button data-act="logout">Se déconnecter</button>':''}</div>${S.user&&!hasPw()?'<p class="acnote">Dans l’app installée sur l’écran d’accueil ou le Dock, la connexion Google est souvent bloquée par Apple. Crée un mot de passe ici, puis connecte-toi dans l’app avec ton adresse e-mail et ce mot de passe.</p>':''}</div>`;
