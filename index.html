@@ -863,7 +863,7 @@ function pickImport(){
 const verified=u=>!!u&&(u.emailVerified||u.providerData.some(p=>p.providerId==='google.com'));
 const hasPw=()=>!!(S.user&&S.user.providerData.some(p=>p.providerId==='password'));
 const isOwner=()=>!!(S.user&&S.user.email===OWNER);
-const APPV='34 · 30 déc.';
+const APPV='35 · 30 déc.';
 function acctBar(){
  const canImport=S.db&&(isOwner()||S.db.kind==='claude'||!S.cours.size);
  return `<div class="acct"><div><h3>Mon compte</h3><p>${S.user?esc(S.user.email):'Version Claude'}</p><p class="appv">Version ${APPV}</p></div><div class="btns"><button data-act="export">Exporter mes données</button>${canImport?'<button data-act="import">Importer un fichier</button>':''}<button data-act="fx">Fonctions</button>${isOwner()?'<button data-act="access">Qui a accès</button>':''}${S.user&&!hasPw()?'<button data-act="setpw">Créer un mot de passe pour l’app</button>':''}${S.user?'<button data-act="logout">Se déconnecter</button>':''}</div>${S.user&&!hasPw()?'<p class="acnote">Dans l’app installée sur l’écran d’accueil ou le Dock, la connexion Google est souvent bloquée par Apple. Crée un mot de passe ici, puis connecte-toi dans l’app avec ton adresse e-mail et ce mot de passe.</p>':''}</div>`;
@@ -1386,7 +1386,7 @@ function qMenu(b,id){const a=S.annales.get(id);if(!a)return;
 async function qDownload(name,text){const f=new File([text],name.replace(/[\\/:*?"<>|]/g,'-'),{type:'application/json'});
  try{if(navigator.canShare&&navigator.canShare({files:[f]})&&/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
  const x=document.createElement('a');x.href=URL.createObjectURL(f);x.download=f.name;document.body.appendChild(x);x.click();setTimeout(()=>{URL.revokeObjectURL(x.href);x.remove()},3000)}
-function qLoad(text){let d;try{d=JSON.parse(text);if(Array.isArray(d))d=d[0];qValid(d)}catch(e){toast("Ce fichier n'est pas un QCM valide : "+e.message,()=>{});return}
+function qLoad(text){let d;try{d=JSON.parse(text);if(Array.isArray(d)&&d.length>1){window.importAnnale(d).then(()=>{QIMP=null;render()}).catch(e=>toast("Ce fichier n'est pas un QCM valide : "+e.message,()=>{}));return}if(Array.isArray(d))d=d[0];qValid(d)}catch(e){toast("Ce fichier n'est pas un QCM valide : "+e.message,()=>{});return}
  QIMP={...d,ue:qUe(d)};render()}
 function qImport(){const i=document.createElement('input');i.type='file';i.accept='application/json,.json,text/plain';
  i.onchange=async()=>{const f=i.files[0];if(f)qLoad(await f.text())};i.click()}
