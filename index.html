@@ -267,6 +267,7 @@ main.bv-shake{animation:bvShake .7s}
 .qnew{background:var(--card);border-radius:18px;padding:20px}.qnew h2{margin:0 0 4px}.qh3{margin:22px 0 4px}.qdrop{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;border:2px dashed var(--line);border-radius:16px;background:var(--bg);color:var(--ink);padding:28px 16px;font:inherit;font-size:32px;cursor:pointer}.qdrop b{font-size:17px}.qdrop small{font-size:13px;color:var(--mute)}.qdrop:hover{border-color:#ff7a45}
 .qpaste{margin-top:12px}.qpaste summary{cursor:pointer;color:var(--mute);font-size:14px}.qpaste textarea{width:100%;box-sizing:border-box;margin:8px 0;font:13px ui-monospace,monospace;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink)}
 .qok{font-weight:700;margin:0 0 10px}.ques{display:flex;flex-wrap:wrap;gap:8px}.ques button{display:flex;align-items:center;gap:8px;font:inherit;font-size:14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:10px 12px;cursor:pointer;text-align:start}.ques button i{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}.ques button[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--card));font-weight:700}.qgo[disabled]{opacity:.5;cursor:default}
+.qgen{margin-top:10px;font-style:normal}
 </style>
 </head>
 <body>
@@ -862,7 +863,7 @@ function pickImport(){
 const verified=u=>!!u&&(u.emailVerified||u.providerData.some(p=>p.providerId==='google.com'));
 const hasPw=()=>!!(S.user&&S.user.providerData.some(p=>p.providerId==='password'));
 const isOwner=()=>!!(S.user&&S.user.email===OWNER);
-const APPV='33 · 30 déc.';
+const APPV='34 · 30 déc.';
 function acctBar(){
  const canImport=S.db&&(isOwner()||S.db.kind==='claude'||!S.cours.size);
  return `<div class="acct"><div><h3>Mon compte</h3><p>${S.user?esc(S.user.email):'Version Claude'}</p><p class="appv">Version ${APPV}</p></div><div class="btns"><button data-act="export">Exporter mes données</button>${canImport?'<button data-act="import">Importer un fichier</button>':''}<button data-act="fx">Fonctions</button>${isOwner()?'<button data-act="access">Qui a accès</button>':''}${S.user&&!hasPw()?'<button data-act="setpw">Créer un mot de passe pour l’app</button>':''}${S.user?'<button data-act="logout">Se déconnecter</button>':''}</div>${S.user&&!hasPw()?'<p class="acnote">Dans l’app installée sur l’écran d’accueil ou le Dock, la connexion Google est souvent bloquée par Apple. Crée un mot de passe ici, puis connecte-toi dans l’app avec ton adresse e-mail et ce mot de passe.</p>':''}</div>`;
@@ -1307,7 +1308,7 @@ ${q.vignette?`<div class="qvig">${esc(q.vignette)}</div>`:''}
 <h2 class="qq">${esc(qStem(q.enonce))}</h2>
 <p class="qsub">Identifiez la ou les proposition(s) exacte(s) · une ou plusieurs réponses</p>
 <div class="qopts">${opts}</div>
-${checked?`<div class="qverdict ${r.ok?'ok':'ko'}">${r.ok?'🎉 Bonne réponse !':'Pas tout à fait. Bonne(s) réponse(s) : '+perm.map((p,j)=>good.has(q.propositions[p].l)?LET[j]:'').filter(Boolean).join(', ')}</div>`:''}
+${checked?`<div class="qverdict ${r.ok?'ok':'ko'}">${r.ok?'🎉 Bonne réponse !':'Pas tout à fait. Bonne(s) réponse(s) : '+perm.map((p,j)=>good.has(q.propositions[p].l)?LET[j]:'').filter(Boolean).join(', ')}</div>${q.explication?`<p class="qexp qgen">💡 ${esc(q.explication)}</p>`:''}`:''}
 </article>
 <div class="qnav"><button class="qprev" data-act="qprev" ${QR.i?'':'disabled'}>‹ Retour</button>
 ${QR.mode==='train'&&!checked?`<button class="qnext" data-act="qcheck" ${sel.size?'':'disabled'}>Valider</button>`:last?`<button class="qnext fin" data-act="qend">Terminer ✓</button>`:`<button class="qnext" data-act="qnext">Suivante ›</button>`}</div>
@@ -1318,7 +1319,7 @@ function qEnd(){
  const byC={};for(const k of QR.order){const q=a.questions[k];const c=q.cours||'Sans cours';byC[c]=byC[c]||{ok:0,n:0,th:new Set()};byC[c].n++;if(r.ok.includes(k))byC[c].ok++;else if(q.theme)byC[c].th.add(q.theme)}
  const ring=`<svg viewBox="0 0 120 120" class="qring"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--soft)" stroke-width="12"/><circle cx="60" cy="60" r="52" fill="none" stroke="${n20>=15?'#0f7a43':n20>=10?'#43b36b':'#e8664f'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${Math.round(n20/20*327)} 327" transform="rotate(-90 60 60)"/></svg>`;
  const wrong=r.ko.map(k=>{const q=a.questions[k],perm=QR.perm[k],sel=new Set(QR.ans[k]||[]),good=new Set(q.reponses);
-  return `<details class="qerr"><summary><span class="qetag">${esc(q.cours||'')}</span>${esc(qStem(q.enonce))}</summary><div>${perm.map((p,j)=>{const o=q.propositions[p];const g=good.has(o.l),s=sel.has(o.l);return `<p class="qe ${g?'g':''} ${s&&!g?'b':''} ${s?'s':''}"><b>${LET[j]}</b> ${esc(o.texte)} ${g&&s?'<em>✓ bonne réponse · tu l’avais cochée</em>':g?'<em>✓ bonne réponse · oubliée</em>':s?'<em>✗ tu l’avais cochée</em>':''}</p>${q.explications&&q.explications[o.l]?`<p class="qexp">${esc(q.explications[o.l])}</p>`:''}`}).join('')}</div></details>`}).join('');
+  return `<details class="qerr"><summary><span class="qetag">${esc(q.cours||'')}</span>${esc(qStem(q.enonce))}</summary><div>${perm.map((p,j)=>{const o=q.propositions[p];const g=good.has(o.l),s=sel.has(o.l);return `<p class="qe ${g?'g':''} ${s&&!g?'b':''} ${s?'s':''}"><b>${LET[j]}</b> ${esc(o.texte)} ${g&&s?'<em>✓ bonne réponse · tu l’avais cochée</em>':g?'<em>✓ bonne réponse · oubliée</em>':s?'<em>✗ tu l’avais cochée</em>':''}</p>${q.explications&&q.explications[o.l]?`<p class="qexp">${esc(q.explications[o.l])}</p>`:''}`}).join('')}${q.explication?`<p class="qexp qgen">💡 ${esc(q.explication)}</p>`:''}</div></details>`}).join('');
  return `<div class="qend">
 <div class="qscore">${ring}<div class="qnote"><b>${fmt20(n20)}</b><span>/20</span></div></div>
 <h2>${verdict[0]}</h2><p class="qvsub">${verdict[1]}</p>
