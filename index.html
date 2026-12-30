@@ -225,6 +225,44 @@ main.bv-shake{animation:bvShake .7s}
 #undo{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:20px;line-height:1;cursor:pointer;margin-inline-start:auto;margin-inline-end:8px}#undo:hover{background:rgba(255,255,255,.25)}#undo[hidden]{display:none}
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.chips span{font-size:13px;color:var(--mute);min-width:64px}.chips button{font:inherit;font-size:13px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}.scope{display:block}.osc{margin:2px 0 10px 4px;font-size:13px;color:var(--mute)}.osc summary{cursor:pointer;padding:4px 0}
 .cpp{margin:-4px 0 0;color:var(--mute);font-size:14px}.cpl{display:flex;flex-direction:column;gap:2px;max-height:52vh;overflow:auto}.cpi{display:flex;align-items:center;gap:10px;padding:10px 6px;border-bottom:1px solid var(--line);cursor:pointer}.cpi input{width:20px;height:20px;flex:none}.cpi span{flex:1}.cpi em{font-style:normal;font-size:12px;color:var(--mute)}
+.qhead{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:4px 0 16px}.qhead .kpi{background:var(--card);border-radius:14px;padding:14px;text-align:center}.qhead .kpi b{display:block;font-size:26px}.qhead .kpi span{font-size:13px;color:var(--mute)}
+.qresume{display:flex;align-items:center;gap:14px;width:100%;border:0;border-radius:16px;padding:14px 18px;margin-bottom:16px;background:linear-gradient(120deg,#ff7a45,#ff4f8b);color:#fff;text-align:start;cursor:pointer;font:inherit}.qresume>span{font-size:22px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center}.qresume small{display:block;opacity:.9}
+.qchips{margin-bottom:14px}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.qcard{background:var(--card);border-radius:18px;padding:16px 18px;border-top:6px solid var(--c);display:flex;flex-direction:column;gap:6px;transition:transform .15s,box-shadow .15s}.qcard:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.qct{display:flex;align-items:center;gap:8px;color:var(--mute)}.qct small{flex:1;font-size:13px}.qdot{width:10px;height:10px;border-radius:50%;background:var(--c)}.qcard h3{margin:2px 0 0;font-size:18px;line-height:1.25}.qmeta{margin:0;color:var(--mute);font-size:14px}.qwarn{color:#c76a00;font-weight:600}
+.qhist{display:flex;align-items:flex-end;gap:5px;height:46px;margin-top:4px}.qhist i{width:16px;border-radius:5px 5px 2px 2px}.qhist em{font-style:normal;color:var(--mute);font-size:13px;align-self:center}
+.qfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}.qfoot span{font-size:14px;color:var(--mute)}.qfoot b{color:var(--ink)}
+.qgo{font:inherit;font-weight:700;border:0;border-radius:999px;padding:10px 18px;background:var(--c,#ff7a45);color:#fff;cursor:pointer;min-height:44px}.qgo:hover{filter:brightness(1.08)}.qgo.alt{background:var(--soft);color:var(--ink)}
+.qempty{text-align:center;background:var(--card);border-radius:18px;padding:36px 20px}.qbig{font-size:54px}.qempty p{color:var(--mute);max-width:460px;margin:8px auto 0}
+.qtools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:20px}.qmode{display:flex;align-items:center;gap:6px;background:var(--card);border-radius:999px;padding:4px}.qmode span{padding:0 8px;color:var(--mute);font-size:14px}.qmode button{font:inherit;border:0;border-radius:999px;padding:8px 14px;background:none;color:var(--ink);cursor:pointer}.qmode button[aria-pressed=true]{background:#ff7a45;color:#fff;font-weight:700}
+.qimp{font:inherit;border:1px dashed var(--line);border-radius:12px;background:none;color:var(--mute);padding:10px 14px;cursor:pointer}.qhint{color:var(--mute);font-size:14px;margin:8px 4px}
+.qplay{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.qtop{display:flex;align-items:center;gap:12px}.qx{border:0;background:var(--card);color:var(--mute);width:40px;height:40px;border-radius:50%;font-size:16px;cursor:pointer;flex:none}.qprog{flex:1;min-width:0}.qprog small{display:block;color:var(--mute);font-size:13px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qbar{height:10px;border-radius:999px;background:var(--soft);overflow:hidden}.qbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--c),#ff4f8b);transition:width .35s}
+.qnum{font-size:22px}.qnum span{color:var(--mute);font-size:15px;font-weight:500}
+.qdots{display:flex;flex-wrap:wrap;gap:6px}.qdots button{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);background:none;padding:0;cursor:pointer}.qdots .on{background:var(--c);border-color:var(--c)}.qdots .cur{outline:3px solid color-mix(in srgb,var(--c) 40%,transparent);border-color:var(--c)}.qdots .ok{background:#43b36b;border-color:#43b36b}.qdots .ko{background:#e8664f;border-color:#e8664f}
+.qbox{background:var(--card);border-radius:22px;padding:22px 22px 18px;box-shadow:0 10px 30px rgba(0,0,0,.08);animation:qin .28s ease}
+@keyframes qin{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+.qtags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.qtags span{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--ink)}.qtags .th{font-weight:500}.qtags .warn{background:#ffe3c2;color:#8a4b00}
+.qvig{background:var(--soft);border-left:4px solid var(--c);border-radius:10px;padding:12px 14px;margin-bottom:12px;font-size:15px;line-height:1.5}
+.qq{font-size:clamp(18px,3.2vw,22px);line-height:1.35;margin:0}.qsub{color:var(--mute);font-size:13px;margin:6px 0 14px}
+.qopts{display:flex;flex-direction:column;gap:10px}
+.qopt{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:start;font:inherit;font-size:16px;line-height:1.4;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;transition:border-color .12s,background .12s,transform .08s}.qopt:hover:not([disabled]){border-color:var(--c)}.qopt:active:not([disabled]){transform:scale(.99)}
+.ql{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-weight:800;background:var(--soft);color:var(--mute)}.qt{flex:1;padding-top:4px}
+.qopt.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,var(--card))}.qopt.on .ql{background:var(--c);color:#fff}
+.qopt.good{border-color:#43b36b;background:color-mix(in srgb,#43b36b 14%,var(--card))}.qopt.good .ql{background:#43b36b;color:#fff}.qopt.miss{border-color:#43b36b;border-style:dashed}.qopt.bad{border-color:#e8664f;background:color-mix(in srgb,#e8664f 12%,var(--card))}.qopt.bad .ql{background:#e8664f;color:#fff}.qopt[disabled]{cursor:default}
+.qmark{font-weight:800;font-size:18px;padding-top:4px}.qexp{margin:-4px 6px 4px 50px;font-size:14px;color:var(--mute);line-height:1.45}
+.qverdict{margin-top:14px;padding:12px 14px;border-radius:12px;font-weight:700}.qverdict.ok{background:color-mix(in srgb,#43b36b 18%,transparent)}.qverdict.ko{background:color-mix(in srgb,#e8664f 16%,transparent)}
+.qnav{display:flex;gap:10px;justify-content:space-between}.qnav button{font:inherit;font-weight:700;border:0;border-radius:14px;min-height:50px;padding:0 22px;cursor:pointer}.qprev{background:var(--card);color:var(--ink)}.qprev[disabled]{opacity:.4;cursor:default}.qnext{flex:1;max-width:320px;background:var(--c);color:#fff;margin-left:auto}.qnext[disabled]{opacity:.45;cursor:default}.qnext.fin{background:linear-gradient(90deg,#0f7a43,#43b36b)}
+.qnav{position:sticky;bottom:0;padding:10px 0 calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,transparent,var(--bg) 35%);z-index:3}
+.qkeys{text-align:center;color:var(--mute);font-size:12px;margin:0}@media (hover:none){.qkeys{display:none}}
+.qend{max-width:760px;margin:0 auto;text-align:center}.qscore{position:relative;width:180px;height:180px;margin:6px auto 4px}.qring{width:100%;height:100%}.qring circle:last-child{animation:qdash 1s ease-out}@keyframes qdash{from{stroke-dasharray:0 327}}
+.qnote{position:absolute;inset:0;display:flex;align-items:baseline;justify-content:center;padding-top:62px}.qnote b{font-size:46px}.qnote span{font-size:18px;color:var(--mute)}
+.qend h2{margin:4px 0 0;font-size:28px}.qvsub{margin:4px 0;color:var(--mute)}.qstat{color:var(--mute);font-size:14px}
+.qrecap{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:start;margin:16px 0}.qrecap>div{background:var(--card);border-radius:16px;padding:14px}.qrecap h3{margin:0 0 8px;font-size:16px}.qpill{display:inline-block;margin:3px 4px 3px 0;padding:5px 10px;border-radius:999px;font-size:13px;font-weight:600}.qpill.g{background:color-mix(in srgb,#43b36b 20%,transparent)}.qpill.r{background:color-mix(in srgb,#e8664f 18%,transparent)}.qnone{color:var(--mute);font-size:14px;margin:0}
+.qh3{text-align:start;margin:18px 4px 8px}.qerr{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:8px;text-align:start}.qerr summary{cursor:pointer;font-weight:600;line-height:1.4}.qetag{font-size:12px;background:var(--soft);border-radius:999px;padding:2px 8px;margin-right:6px}.qe{margin:8px 0 0;font-size:15px;padding:8px 10px;border-radius:10px}.qe.g{background:color-mix(in srgb,#43b36b 14%,transparent)}.qe.b{background:color-mix(in srgb,#e8664f 12%,transparent)}.qe em{font-style:normal;font-size:12px;font-weight:700;margin-left:6px}.qerr .qexp{margin:4px 10px 0}
+.qendnav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:20px 0}.qback{font:inherit;border:0;background:none;color:var(--mute);text-decoration:underline;cursor:pointer;min-height:44px}
+@media (max-width:600px){.qhead{grid-template-columns:repeat(2,1fr)}.qrecap{grid-template-columns:1fr}.qbox{padding:18px 16px}}
 </style>
 </head>
 <body>
@@ -275,7 +313,7 @@ const ADDL={CM:'un CM',TD:'un TD',Fiches:'une fiche',Annales:'une annale'};
 // A number cell also takes a mark like 8/10 or 13,5/20 (kept as text).
 const FRAC=/^\s*(\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)\s*$/;const isFrac=v=>typeof v==='string'&&FRAC.test(v);
 const TY={status:'Sélection avec couleurs',text:'Texte libre',number:'Nombre',date:'Date'};
-const S={fx:{confettis:true,liens:true,lecture:true},livres:new Map(),lv:'all',lcat:'',lyr:'',db:null,cours:new Map(),items:new Map(),cols:DEF_COLS,sems:new Map(),sem:null,loaded:{c:0,i:0,k:0,s:0,l:0},ready:false,q:'',msg:'',view:'all',focusNew:null,fb:null,user:null,authReady:false,authErr:'',denied:false,acces:null};
+const S={fx:{confettis:true,liens:true,lecture:true,annales:true},livres:new Map(),annales:new Map(),tents:new Map(),qmat:'',qplay:false,lv:'all',lcat:'',lyr:'',db:null,cours:new Map(),items:new Map(),cols:DEF_COLS,sems:new Map(),sem:null,loaded:{c:0,i:0,k:0,s:0,l:0},ready:false,q:'',msg:'',view:'all',focusNew:null,fb:null,user:null,authReady:false,authErr:'',denied:false,acces:null};
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let collapsed=LS.get('collapsed2',{});S.view='all';
 const $=s=>document.querySelector(s);
@@ -393,8 +431,9 @@ function home(){
  const fc=focusCol();
  const semsH=`<div class="sems">${sems().map(s=>{const us=ues(s.id);const ids=new Set(us.map(u=>u.id));const its=[...S.items.values()].filter(i=>ids.has(i.cours)&&isCours(i));
   return `<div style="position:relative"><button class="sem" data-act="opensem" data-v="${esc(s.id)}"><h4>${esc(s.nom)}</h4><p>${us.length} UE · ${its.length} cours</p>${fc&&its.length?`<div class="mini"><span>${esc(fc.label)}</span><div class="bar">${bar(its,fc)}</div><em>${pct(its,fc)} %</em></div>`:'<p>Pas encore de cours</p>'}</button><button class="more" data-act="semmenu" data-v="${esc(s.id)}" aria-label="Options du semestre" style="position:absolute;top:8px;right:8px">⋯</button></div>`}).join('')}<button class="newsem" data-act="addsem">+ Nouveau semestre</button></div>`;
- if(S.fx.lecture===false)return `<h2 style="margin-top:4px">Choisis ton semestre</h2>`+semsH;
- return `<section class="hbox"><h2>Cours</h2><p class="hsub">Choisis ton semestre</p>${semsH}</section><section class="hbox"><h2>Personnel</h2><div class="sems">${lecHome()}</div></section>`;
+ const rev=S.fx.annales!==false?`<section class="hbox"><h2>Révisions</h2><div class="sems">${qcmHome()}</div></section>`:'';
+ if(S.fx.lecture===false&&!rev)return `<h2 style="margin-top:4px">Choisis ton semestre</h2>`+semsH;
+ return `<section class="hbox"><h2>Cours</h2><p class="hsub">Choisis ton semestre</p>${semsH}</section>${rev}${S.fx.lecture!==false?`<section class="hbox"><h2>Personnel</h2><div class="sems">${lecHome()}</div></section>`:''}`;
 }
 // Once the name column has scrolled away, pin a narrow "CM1"/"TD2" strip on the left; tap it to scroll back.
 const shortName=n=>{n=String(n||'').trim();const m=n.match(/^(CM|TD|TP)\s*\d+/i);return m?m[0].replace(/\s+/g,'').toUpperCase():n.split(/\s+/)[0].slice(0,6)};
@@ -414,6 +453,8 @@ function render(){
  pend=false;
  if(S.fb&&S.authReady&&(!S.user||!verified(S.user)||S.denied)){$('#back').hidden=true;$('#tools').hidden=true;$('#tabs').hidden=true;$('#title').textContent='Mes cours';$('#view').innerHTML=authView();return}
  if(S.sem===LEC&&S.ready&&S.fx.lecture!==false){renderLecture();return}
+ if(S.sem===QCM&&S.ready&&S.fx.annales!==false){renderQcm();return}
+ if(S.sem===QCM)S.sem=S.ready?null:S.sem;
  if(S.sem===LEC)S.sem=S.ready?null:S.sem;
  $('#back').textContent='‹ Semestres';$('#tools').classList.remove('lec');$('#q').placeholder='Rechercher un cours, un prof…';
  if(S.sem===LEC){$('#back').hidden=true;$('#tools').hidden=true;$('#tabs').hidden=true;$('#view').innerHTML=`<div class="empty"><p>${esc(S.msg||'Chargement…')}</p></div>`;return}
@@ -750,7 +791,7 @@ $('#cfg').addEventListener('click',e=>{
 const FB_VER='13.5.1';
 const FB_CONF={apiKey:"AIzaSyAjXzbGRtCtqBgDDTa1dxnPlDTaUFmAEbU",authDomain:"mes-cours-garance.firebaseapp.com",projectId:"mes-cours-garance",storageBucket:"mes-cours-garance.firebasestorage.app",messagingSenderId:"497119808101",appId:"1:497119808101:web:619d6668ca5ac47f81148c"};
 const OWNER='ha.bailleul@gmail.com';
-const COLS=['semestres','cours','items','livres'];
+const COLS=['semestres','cours','items','livres','annales','tentatives'];
 async function claudeStore(){
  let db=null;
  try{db=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){db=null}
@@ -792,7 +833,7 @@ function fbState(m){if(!S.ready)return;const e=$('#sync');if(e.dataset.s==='save
 // ---------- export / import ----------
 function exportData(){
  const strip=m=>[...m.values()].map(o=>({...o}));
- return{app:'mes-cours',version:1,exportedAt:new Date().toISOString(),semestres:strip(S.sems),cours:strip(S.cours),items:strip(S.items),livres:strip(S.livres),colonnes:S.cols};
+ return{app:'mes-cours',version:1,exportedAt:new Date().toISOString(),semestres:strip(S.sems),cours:strip(S.cours),items:strip(S.items),livres:strip(S.livres),annales:strip(S.annales),tentatives:strip(S.tents),colonnes:S.cols};
 }
 function importOps(d){
  if(!d||d.app!=='mes-cours')throw new Error('format');
@@ -817,7 +858,7 @@ function pickImport(){
 const verified=u=>!!u&&(u.emailVerified||u.providerData.some(p=>p.providerId==='google.com'));
 const hasPw=()=>!!(S.user&&S.user.providerData.some(p=>p.providerId==='password'));
 const isOwner=()=>!!(S.user&&S.user.email===OWNER);
-const APPV='31 · 29 déc.';
+const APPV='32 · 30 déc.';
 function acctBar(){
  const canImport=S.db&&(isOwner()||S.db.kind==='claude'||!S.cours.size);
  return `<div class="acct"><div><h3>Mon compte</h3><p>${S.user?esc(S.user.email):'Version Claude'}</p><p class="appv">Version ${APPV}</p></div><div class="btns"><button data-act="export">Exporter mes données</button>${canImport?'<button data-act="import">Importer un fichier</button>':''}<button data-act="fx">Fonctions</button>${isOwner()?'<button data-act="access">Qui a accès</button>':''}${S.user&&!hasPw()?'<button data-act="setpw">Créer un mot de passe pour l’app</button>':''}${S.user?'<button data-act="logout">Se déconnecter</button>':''}</div>${S.user&&!hasPw()?'<p class="acnote">Dans l’app installée sur l’écran d’accueil ou le Dock, la connexion Google est souvent bloquée par Apple. Crée un mot de passe ici, puis connecte-toi dans l’app avec ton adresse e-mail et ce mot de passe.</p>':''}</div>`;
@@ -919,8 +960,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 // ---------- connect ----------
 let unsubs=[];
 // Optional features, switched on or off per space (config/fonctions)
-const FX_DEF={confettis:true,liens:true,lecture:false};
-const FX_LBL={confettis:'Confettis quand un cours passe à « Fini ! »',liens:'Liens vers les documents et dossiers',lecture:'Personnel › KPIs lecture (suivi de mes livres)'};
+const FX_DEF={confettis:true,liens:true,lecture:false,annales:true};
+const FX_LBL={confettis:'Confettis quand un cours passe à « Fini ! »',liens:'Liens vers les documents et dossiers',lecture:'Personnel › KPIs lecture (suivi de mes livres)',annales:'Révisions › Annales QCM'};
 function fxMenu(b){menu(b,Object.keys(FX_DEF).map(k=>({label:(S.fx[k]?'✓ ':'○ ')+FX_LBL[k],on:()=>w(S.db.set('config','fonctions',{...S.fx,[k]:!S.fx[k]}))})),'Fonctions de mon espace')}
 function stopAll(){unsubs.forEach(f=>{try{if(typeof f==='function')f()}catch(e){}});unsubs=[]}
 // Undo: every write remembers the document as it was before; writes made within 0.6 s form one step.
@@ -940,7 +981,7 @@ async function undoLast(){const g=UNDO.pop();$('#undo').hidden=!UNDO.length;if(!
  catch(err){setSync('err');console.error(err)}finally{undoBusy=false}}
 $('#undo').addEventListener('click',undoLast);
 function start(store){
- stopAll();S.db=withUndo(store);UNDO.length=0;$('#undo').hidden=true;S.ready=false;S.denied=false;S.loaded={c:0,i:0,k:0,s:0,l:0};
+ stopAll();S.db=withUndo(store);UNDO.length=0;$('#undo').hidden=true;S.ready=false;S.denied=false;S.loaded={c:0,i:0,k:0,s:0,l:0,a:0,t:0};
  const timer=setTimeout(()=>{if(!S.ready){S.msg="Impossible de joindre tes données pour l'instant. Elles s'afficheront dès que la connexion revient.";setSync('err','Connexion lente');render()}},12000);
  const chk=()=>{if(!S.ready&&S.loaded.c&&S.loaded.i&&S.loaded.k&&S.loaded.s){S.ready=true;clearTimeout(timer);setSync('ok');render()}};
  const fail=e=>{clearTimeout(timer);console.error(e);if(e&&e.code==='permission-denied'){S.denied=true;stopAll();setSync('wait','Accès en attente')}else{S.msg='Synchronisation interrompue. Recharge la page.';setSync('err','Synchronisation interrompue')}render()};
@@ -948,12 +989,14 @@ function start(store){
  unsubs.push(store.watch('cours',(m,fin)=>{S.cours=m;if(fin)S.loaded.c=1;chk();schedule()},fail));
  unsubs.push(store.watch('items',(m,fin)=>{S.items=m;if(fin)S.loaded.i=1;chk();schedule()},fail));
  const fx0={...FX_DEF,lecture:store.kind!=='fb'||store.pre===''};S.fx={...fx0};unsubs.push(store.watchDoc('config','fonctions',d=>{S.fx={...fx0,...(d||{})};schedule()},()=>{}));
+ unsubs.push(store.watch('annales',(m,fin)=>{S.annales=m;if(fin)S.loaded.a=1;schedule()},e=>{console.error(e);S.loaded.a=1;schedule()}));
+ unsubs.push(store.watch('tentatives',(m,fin)=>{S.tents=m;if(fin)S.loaded.t=1;schedule()},e=>{console.error(e);S.loaded.t=1;schedule()}));
  unsubs.push(store.watch('livres',(m,fin)=>{S.livres=m;if(fin)S.loaded.l=1;schedule()},e=>{console.error(e);S.loaded.l=1;schedule()}));
  unsubs.push(store.watchDoc('config','colonnes',(d,fin)=>{if(d&&Array.isArray(d.list))S.cols=sanitizeCols(d.list);S.colsDb=JSON.parse(JSON.stringify(S.cols));if(fin)S.loaded.k=1;chk();schedule()},fail));
  if(store.kind==='fb'&&isOwner())unsubs.push(store.watchDoc('meta','acces',d=>{S.acces=d},()=>{}));
 }
 function onUser(u){
- stopAll();S.user=u||null;S.db=null;S.ready=false;S.denied=false;S.msg='';S.cours=new Map();S.items=new Map();S.sems=new Map();S.livres=new Map();S.sem=null;
+ stopAll();S.user=u||null;S.db=null;S.ready=false;S.denied=false;S.msg='';S.cours=new Map();S.items=new Map();S.sems=new Map();S.livres=new Map();S.annales=new Map();S.tents=new Map();S.sem=null;
  if(!u){setSync('wait','Non connectée');render();return}
  if(!verified(u)){setSync('wait','E-mail à confirmer');render();return}
  setSync('wait');render();pickSpace(u).then(pre=>{if(S.user!==u)return;if(pre===null){S.denied=true;setSync('wait','Accès en attente');render();return}S.fb.pre=pre;start(S.fb)});
@@ -1207,6 +1250,140 @@ document.addEventListener('click',e=>{
  else if(a==='badd')bookForm();
 });
 document.addEventListener('change',e=>{const f=e.target.dataset&&e.target.dataset.f;if(f==='lcat'){S.lcat=e.target.value;render()}else if(f==='lyr'){S.lyr=e.target.value;render()}});
+
+// ---------- Annales QCM: import (format mes-cours-qcm/1), play with shuffled questions and answers, mark /20, recap, history ----------
+const QCM='__qcm',QCOL='#ff7a45';
+const annales=()=>[...S.annales.values()].sort((a,b)=>(String(a.matiere||'')).localeCompare(String(b.matiere||''),'fr')||(a.ordre||0)-(b.ordre||0)||String(a.titre).localeCompare(String(b.titre),'fr'));
+const tentsOf=id=>[...S.tents.values()].filter(t=>t.annale===id).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+const fmt20=n=>(Math.round(n*10)/10).toLocaleString('fr-FR');
+const matColor=m=>{const u=[...S.cours.values()].find(c=>c.nom===m||c.court===m);return u?col6(u.couleur):QCOL};
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const LET='ABCDEFGH';
+// The stem often ends with the exam instruction; it is shown once under the question instead.
+const qStem=t=>{const s=String(t||'').replace(/[\s,;:]*identifi[a-z]*\s+la\s+ou\s+les\s+proposition[^]*$/i,'').trim();return s?s+(/[?.!:]$/.test(s)?'':' :'):t};
+function qValid(d){
+ if(!d||typeof d!=='object'||!Array.isArray(d.questions)||!d.questions.length)throw new Error('Pas de questions');
+ d.questions.forEach((q,k)=>{const ls=(q.propositions||[]).map(p=>p.l);if(ls.length<2)throw new Error('Question '+(k+1)+' : propositions manquantes');
+  if(!Array.isArray(q.reponses)||!q.reponses.length||q.reponses.some(r=>!ls.includes(r)))throw new Error('Question '+(k+1)+' : réponses invalides')});
+ return d}
+window.importAnnale=async json=>{let l=typeof json==='string'?JSON.parse(json):json;l=Array.isArray(l)?l:[l];let n=0;
+ for(const d of l){qValid(d);const id=d.id||('a'+uid());const {id:_,...rest}=d;await S.db.set('annales',id,{...rest,ajoute:rest.ajoute||new Date().toISOString(),ordre:rest.ordre||Date.now()});n++}
+ toast(n+(n>1?' annales importées':' annale importée'),()=>{});return n};
+function qcmHome(){
+ const all=annales(),nt=S.tents.size;
+ return `<button class="sem" data-act="openqcm" style="--acc:${QCOL}"><h4>Annales QCM</h4><p>${S.loaded.a?(all.length?`${all.length} annale${all.length>1?'s':''} · ${all.reduce((a,x)=>a+x.questions.length,0)} questions`:'Entraîne-toi sur tes annales'):'Chargement…'}</p>${nt?`<p style="margin:0">${nt} tentative${nt>1?'s':''} · meilleure note <b style="color:var(--ink)">${fmt20(Math.max(...[...S.tents.values()].map(t=>t.note20||0)))}/20</b></p>`:''}</button>`}
+let QR=LS.get('qcmrun',null);const qSave=()=>LS.set('qcmrun',QR);
+function qStart(id,only){const a=S.annales.get(id);if(!a)return;
+ let idx=a.questions.map((_,k)=>k);if(only&&only.length)idx=idx.filter(k=>only.includes(k));
+ QR={aid:id,order:shuf(idx),perm:Object.fromEntries(idx.map(k=>[k,shuf(a.questions[k].propositions.map((_,p)=>p))])),ans:{},chk:{},i:0,mode:LS.get('qmode','exam'),done:false,t0:Date.now(),only:!!(only&&only.length)};
+ qSave();render();scrollTo({top:0})}
+function qScore(a,q,sel){const good=new Set(q.reponses),s=new Set(sel||[]);const b=a.bareme||{};
+ const exact=good.size===s.size&&[...good].every(x=>s.has(x));const pp=b.points_par_question||1;
+ if(b.mode==='proportionnel'){const nw=q.propositions.length-good.size;const ok=[...s].filter(x=>good.has(x)).length,ko=s.size-ok;return {ok:exact,pts:Math.max(0,pp*(ok/good.size-(nw?ko/nw:0)))}}
+ if(b.mode==='negatif')return {ok:exact,pts:exact?pp:(s.size?-(b.penalite||0):0)};
+ return {ok:exact,pts:exact?pp:0}}
+function qResult(){const a=S.annales.get(QR.aid);let pts=0,max=0;const ok=[],ko=[];
+ for(const k of QR.order){const q=a.questions[k];const r=qScore(a,q,QR.ans[k]);pts+=r.pts;max+=(a.bareme&&a.bareme.points_par_question)||1;(r.ok?ok:ko).push(k)}
+ return {pts:Math.max(0,pts),max,note20:max?Math.max(0,pts)/max*20:0,ok,ko}}
+function qFinish(){const a=S.annales.get(QR.aid);const r=qResult();QR.done=true;QR.res=r;qSave();
+ w(S.db.set('tentatives','t'+uid(),{annale:QR.aid,titre:a.titre,matiere:a.matiere||'',date:new Date().toISOString(),note20:Math.round(r.note20*100)/100,pts:r.pts,max:r.max,ok:r.ok.map(k=>a.questions[k].n||k+1),ko:r.ko.map(k=>a.questions[k].n||k+1),mode:QR.mode,erreurs:!!QR.only,duree:Math.round((Date.now()-QR.t0)/1000)}));
+ render();scrollTo({top:0});
+ setTimeout(()=>{if(r.note20>=15)bravo();else if(r.note20>=10)party()},350)}
+function qList(){
+ const all=annales();const mats=[...new Set(all.map(a=>a.matiere||'Autre'))];const f=S.qmat&&mats.includes(S.qmat)?S.qmat:'';
+ const ts=[...S.tents.values()];const avg=ts.length?ts.reduce((s,t)=>s+(t.note20||0),0)/ts.length:0;
+ let h=`<div class="qhead"><div class="kpi"><b>${all.length}</b><span>annales</span></div><div class="kpi"><b>${all.reduce((a,x)=>a+x.questions.length,0)}</b><span>questions</span></div><div class="kpi"><b>${ts.length}</b><span>tentatives</span></div><div class="kpi"><b>${ts.length?fmt20(avg):'–'}</b><span>moyenne /20</span></div></div>`;
+ if(QR&&!QR.done&&S.annales.has(QR.aid))h+=`<button class="qresume" data-act="qresume"><span>▶</span><div><b>Reprendre « ${esc(S.annales.get(QR.aid).titre)} »</b><small>Question ${QR.i+1} sur ${QR.order.length}</small></div></button>`;
+ if(mats.length>1)h+=`<div class="chips qchips"><button data-act="qmat" data-v="" aria-pressed="${!f}">Toutes</button>${mats.map(m=>`<button data-act="qmat" data-v="${esc(m)}" aria-pressed="${f===m}">${esc(m.split(' : ')[0])}</button>`).join('')}</div>`;
+ const shown=all.filter(a=>!f||(a.matiere||'Autre')===f);
+ h+=shown.length?`<div class="qgrid">${shown.map(a=>{const t=tentsOf(a.id),best=t.length?Math.max(...t.map(x=>x.note20||0)):null,last5=t.slice(0,6).reverse();const c=matColor(a.matiere);
+  return `<div class="qcard" style="--c:${c}"><div class="qct"><span class="qdot"></span><small>${esc((a.matiere||'').split(' : ')[0]||'Annale')}${a.source&&a.source.type?' · '+esc(a.source.type):''}</small><button class="more" data-act="qmenu" data-v="${esc(a.id)}" aria-label="Options de l'annale">⋯</button></div>
+<h3>${esc(a.titre||'Annale')}</h3><p class="qmeta">${a.questions.length} questions${a.questions.some(q=>q.certitude==='a_verifier')?' · <span class="qwarn">réponses à vérifier</span>':''}</p>
+<div class="qhist">${last5.length?last5.map(x=>`<i style="height:${8+Math.round((x.note20||0)/20*36)}px;background:${(x.note20||0)>=15?'#0f7a43':(x.note20||0)>=10?'#43b36b':'#e8664f'}" title="${fmt20(x.note20||0)}/20"></i>`).join(''):'<em>Pas encore tentée</em>'}</div>
+<div class="qfoot"><span>${best!=null?`Meilleure note <b>${fmt20(best)}/20</b>`:''}</span><button class="qgo" data-act="qstart" data-v="${esc(a.id)}">Lancer ▶</button></div></div>`}).join('')}</div>`
+  :`<div class="qempty"><div class="qbig">📝</div><h3>Aucune annale pour l'instant</h3><p>Envoie ton annale corrigée à Claude (PDF ou photo). Il la transforme en QCM et l'ajoute ici. Tu peux aussi importer un fichier .json qu'il t'a donné.</p></div>`;
+ h+=`<div class="qtools"><label class="qmode"><span>Mode</span><button data-act="qsetmode" data-v="exam" aria-pressed="${LS.get('qmode','exam')==='exam'}">Examen</button><button data-act="qsetmode" data-v="train" aria-pressed="${LS.get('qmode','exam')==='train'}">Entraînement</button></label><button class="qimp" data-act="qimport">Importer un fichier .json</button></div>
+<p class="qhint">${LS.get('qmode','exam')==='exam'?'Mode examen : tu réponds à tout, puis tu vois ta note et la correction.':'Mode entraînement : tu vois la bonne réponse et l\u2019explication après chaque question.'}</p>`;
+ return h}
+function qPlay(){
+ const a=S.annales.get(QR.aid);if(!a){QR=null;qSave();return qList()}
+ const n=QR.order.length,k=QR.order[QR.i],q=a.questions[k],perm=QR.perm[k],sel=new Set(QR.ans[k]||[]),checked=QR.mode==='train'&&QR.chk[k];const good=new Set(q.reponses);
+ const dots=QR.order.map((kk,j)=>{const an=(QR.ans[kk]||[]).length;let cl=j===QR.i?'cur':an?'on':'';if(QR.mode==='train'&&QR.chk[kk])cl+=qScore(a,a.questions[kk],QR.ans[kk]).ok?' ok':' ko';return `<button class="${cl}" data-act="qgo" data-v="${j}" aria-label="Question ${j+1}"></button>`}).join('');
+ const opts=perm.map((p,j)=>{const o=q.propositions[p],on=sel.has(o.l);let st='';if(checked)st=good.has(o.l)?(on?' good':' miss'):(on?' bad':'');
+  return `<button class="qopt${on?' on':''}${st}" data-act="qpick" data-v="${esc(o.l)}" ${checked?'disabled':''} aria-pressed="${on}"><span class="ql">${LET[j]}</span><span class="qt">${esc(o.texte)}</span>${checked&&good.has(o.l)?'<span class="qmark">✓</span>':checked&&on?'<span class="qmark">✗</span>':''}</button>${checked&&q.explications&&q.explications[o.l]?`<p class="qexp">${esc(q.explications[o.l])}</p>`:''}`}).join('');
+ const last=QR.i===n-1;
+ const r=checked?qScore(a,q,QR.ans[k]):null;
+ return `<div class="qplay" style="--c:${matColor(a.matiere)}">
+<div class="qtop"><button class="qx" data-act="qquit" aria-label="Quitter">✕</button><div class="qprog"><div class="qbar"><i style="width:${Math.round((QR.i+1)/n*100)}%"></i></div><small>${esc(a.titre)}</small></div><b class="qnum">${QR.i+1}<span>/${n}</span></b></div>
+<div class="qdots">${dots}</div>
+<article class="qbox" key="${k}">
+<div class="qtags">${q.cours?`<span>${esc(q.cours)}</span>`:''}${q.theme?`<span class="th">${esc(q.theme)}</span>`:''}${q.certitude==='a_verifier'?'<span class="warn">Réponse à vérifier</span>':''}</div>
+${q.vignette?`<div class="qvig">${esc(q.vignette)}</div>`:''}
+<h2 class="qq">${esc(qStem(q.enonce))}</h2>
+<p class="qsub">Identifiez la ou les proposition(s) exacte(s) · une ou plusieurs réponses</p>
+<div class="qopts">${opts}</div>
+${checked?`<div class="qverdict ${r.ok?'ok':'ko'}">${r.ok?'🎉 Bonne réponse !':'Pas tout à fait. Bonne(s) réponse(s) : '+perm.map((p,j)=>good.has(q.propositions[p].l)?LET[j]:'').filter(Boolean).join(', ')}</div>`:''}
+</article>
+<div class="qnav"><button class="qprev" data-act="qprev" ${QR.i?'':'disabled'}>‹ Retour</button>
+${QR.mode==='train'&&!checked?`<button class="qnext" data-act="qcheck" ${sel.size?'':'disabled'}>Valider</button>`:last?`<button class="qnext fin" data-act="qend">Terminer ✓</button>`:`<button class="qnext" data-act="qnext">Suivante ›</button>`}</div>
+<p class="qkeys">Raccourcis : A, B, C, D pour cocher · Entrée pour continuer · ← → pour naviguer</p></div>`}
+function qEnd(){
+ const a=S.annales.get(QR.aid);const r=QR.res||qResult();const n20=r.note20;
+ const verdict=n20>=18?['Exceptionnel 👑','Tu maîtrises parfaitement.']:n20>=15?['Excellent !','Garance, tu es la meilleure.']:n20>=12?['Bien joué 💪','Encore un petit effort sur quelques points.']:n20>=10?['C\u2019est validé','Revois les questions ratées et retente.']:['On s\u2019accroche','Chaque erreur est une notion de plus à retenir.'];
+ const byC={};for(const k of QR.order){const q=a.questions[k];const c=q.cours||'Sans cours';byC[c]=byC[c]||{ok:0,n:0,th:new Set()};byC[c].n++;if(r.ok.includes(k))byC[c].ok++;else if(q.theme)byC[c].th.add(q.theme)}
+ const ring=`<svg viewBox="0 0 120 120" class="qring"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--soft)" stroke-width="12"/><circle cx="60" cy="60" r="52" fill="none" stroke="${n20>=15?'#0f7a43':n20>=10?'#43b36b':'#e8664f'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${Math.round(n20/20*327)} 327" transform="rotate(-90 60 60)"/></svg>`;
+ const wrong=r.ko.map(k=>{const q=a.questions[k],perm=QR.perm[k],sel=new Set(QR.ans[k]||[]),good=new Set(q.reponses);
+  return `<details class="qerr"><summary><span class="qetag">${esc(q.cours||'')}</span>${esc(qStem(q.enonce))}</summary><div>${perm.map((p,j)=>{const o=q.propositions[p];const g=good.has(o.l),s=sel.has(o.l);return `<p class="qe ${g?'g':''} ${s&&!g?'b':''}"><b>${LET[j]}</b> ${esc(o.texte)} ${g?'<em>✓ bonne réponse</em>':s?'<em>✗ ton choix</em>':''}</p>${q.explications&&q.explications[o.l]?`<p class="qexp">${esc(q.explications[o.l])}</p>`:''}`}).join('')}</div></details>`}).join('');
+ return `<div class="qend">
+<div class="qscore">${ring}<div class="qnote"><b>${fmt20(n20)}</b><span>/20</span></div></div>
+<h2>${verdict[0]}</h2><p class="qvsub">${verdict[1]}</p>
+<p class="qstat">${r.ok.length} bonne${r.ok.length>1?'s':''} réponse${r.ok.length>1?'s':''} sur ${QR.order.length} · ${esc(a.titre)}</p>
+<div class="qrecap"><div><h3>✅ Acquis</h3>${Object.entries(byC).filter(([,v])=>v.ok===v.n).map(([c])=>`<span class="qpill g">${esc(c)}</span>`).join('')||'<p class="qnone">Pas encore de cours entièrement réussi</p>'}</div>
+<div><h3>📚 À revoir</h3>${Object.entries(byC).filter(([,v])=>v.ok<v.n).map(([c,v])=>`<span class="qpill r">${esc(c)} · ${v.n-v.ok} erreur${v.n-v.ok>1?'s':''}${v.th.size?' ('+esc([...v.th].join(', '))+')':''}</span>`).join('')||'<p class="qnone">Rien à revoir, bravo !</p>'}</div></div>
+${wrong?`<h3 class="qh3">Tes erreurs, avec la correction</h3>${wrong}`:''}
+<div class="qendnav"><button class="qgo" data-act="qagain">🔀 Recommencer (nouvel ordre)</button>${r.ko.length?`<button class="qgo alt" data-act="qerrs">${r.ko.length>1?'Refaire mes '+r.ko.length+' erreurs':'Refaire mon erreur'}</button>`:''}<button class="qback" data-act="qquit">Retour aux annales</button></div></div>`}
+function renderQcm(){
+ $('#back').hidden=false;$('#back').textContent='‹ Accueil';$('#tabs').hidden=true;$('#tools').hidden=true;$('#title').textContent='Annales QCM';
+ const v=$('#view');
+ if(!S.loaded.a){v.innerHTML=`<div class="empty"><p>Chargement de tes annales…</p></div>`;return}
+ const playing=QR&&S.qplay&&S.annales.has(QR.aid);
+ v.innerHTML=playing?(QR.done?qEnd():qPlay()):qList();
+}
+function qMenu(b,id){const a=S.annales.get(id);if(!a)return;
+ menu(b,[{label:'Renommer…',on:()=>ask("Nom de l'annale",a.titre||'',t=>w(S.db.update('annales',id,{titre:t})))},
+  ...(tentsOf(id).length?[{label:'Effacer mon historique ('+tentsOf(id).length+')',on:()=>{const l=tentsOf(id);l.forEach(t=>w(S.db.del('tentatives',t.id)));toast('Historique effacé',()=>l.forEach(t=>{const {id:tid,...d}=t;w(S.db.set('tentatives',tid,d))}))}}]:[]),
+  {label:'Exporter en .json',on:()=>{const {id:_,...d}=a;const bl=new Blob([JSON.stringify(d,null,1)],{type:'application/json'});const x=document.createElement('a');x.href=URL.createObjectURL(bl);x.download=(a.titre||'annale')+'.json';document.body.appendChild(x);x.click();setTimeout(()=>x.remove(),2000)}},
+  {label:'Supprimer',danger:true,on:()=>{const {id:_,...d}=a;w(S.db.del('annales',id));toast('« '+(a.titre||'Annale')+' » supprimée',()=>w(S.db.set('annales',id,d)))}}],a.titre)}
+function qImport(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';
+ i.onchange=async()=>{const f=i.files[0];if(!f)return;try{await window.importAnnale(await f.text())}catch(e){console.error(e);toast("Ce fichier n'est pas une annale valide : "+e.message,()=>{})}};i.click()}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(!a.startsWith('q')&&a!=='openqcm')return;
+ if(a==='openqcm'){S.sem=QCM;S.qplay=false;render();scrollTo({top:0})}
+ else if(a==='qmat'){S.qmat=b.dataset.v;render()}
+ else if(a==='qsetmode'){LS.set('qmode',b.dataset.v);render()}
+ else if(a==='qimport')qImport();
+ else if(a==='qmenu')qMenu(b,b.dataset.v);
+ else if(a==='qstart'){S.qplay=true;qStart(b.dataset.v)}
+ else if(a==='qresume'){S.qplay=true;render();scrollTo({top:0})}
+ else if(a==='qquit'){S.qplay=false;if(QR&&QR.done){QR=null;qSave()}render();scrollTo({top:0})}
+ else if(!QR)return;
+ else if(a==='qpick'){const k=QR.order[QR.i];const s=new Set(QR.ans[k]||[]);const l=b.dataset.v;s.has(l)?s.delete(l):s.add(l);QR.ans[k]=[...s];qSave();render()}
+ else if(a==='qnext'){if(QR.i<QR.order.length-1){QR.i++;qSave();render();scrollTo({top:0})}}
+ else if(a==='qprev'){if(QR.i>0){QR.i--;qSave();render();scrollTo({top:0})}}
+ else if(a==='qgo'){QR.i=+b.dataset.v;qSave();render()}
+ else if(a==='qcheck'){const k=QR.order[QR.i];QR.chk[k]=true;qSave();render();if(qScore(S.annales.get(QR.aid),S.annales.get(QR.aid).questions[k],QR.ans[k]).ok)party()}
+ else if(a==='qend'){const left=QR.order.filter(k=>!(QR.ans[k]||[]).length).length;if(left&&QR.mode==='exam'){menu(b,[{label:'Oui, terminer quand même',on:qFinish},{label:'Non, revenir aux questions',on:()=>{}}],left+' question'+(left>1?'s':'')+' sans réponse')}else qFinish()}
+ else if(a==='qagain'){qStart(QR.aid)}
+ else if(a==='qerrs'){const r=QR.res||qResult();qStart(QR.aid,r.ko)}
+});
+document.addEventListener('keydown',e=>{
+ if(S.sem!==QCM||!S.qplay||!QR||QR.done||e.metaKey||e.ctrlKey||e.altKey)return;if(e.target.closest&&e.target.closest('input,textarea'))return;
+ const k=e.key.toUpperCase();const j=LET.indexOf(k);
+ if(j>=0&&k.length===1){const b=document.querySelectorAll('.qopt')[j];if(b&&!b.disabled){b.click();e.preventDefault()}}
+ else if(e.key==='ArrowRight'){document.querySelector('[data-act="qnext"]')?.click()}
+ else if(e.key==='ArrowLeft'){document.querySelector('[data-act="qprev"]')?.click()}
+ else if(e.key==='Enter'){(document.querySelector('[data-act="qcheck"]:not([disabled])')||document.querySelector('[data-act="qnext"]')||document.querySelector('[data-act="qend"]'))?.click();e.preventDefault()}
+});
 
 render();
 (async()=>{
