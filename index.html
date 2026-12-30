@@ -263,6 +263,10 @@ main.bv-shake{animation:bvShake .7s}
 .qh3{text-align:start;margin:18px 4px 8px}.qerr{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:8px;text-align:start}.qerr summary{cursor:pointer;font-weight:600;line-height:1.4}.qetag{font-size:12px;background:var(--soft);border-radius:999px;padding:2px 8px;margin-right:6px}.qe{margin:8px 0 0;font-size:15px;padding:8px 10px;border-radius:10px}.qe.g{background:color-mix(in srgb,#43b36b 14%,transparent)}.qe.b{background:color-mix(in srgb,#e8664f 12%,transparent)}.qe em{font-style:normal;font-size:12px;font-weight:700;margin-left:6px}.qerr .qexp{margin:4px 10px 0}
 .qendnav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:20px 0}.qback{font:inherit;border:0;background:none;color:var(--mute);text-decoration:underline;cursor:pointer;min-height:44px}
 @media (max-width:600px){.qhead{grid-template-columns:repeat(2,1fr)}.qrecap{grid-template-columns:1fr}.qbox{padding:18px 16px}}
+.qe.s{box-shadow:inset 4px 0 0 currentColor}.qe.s b{text-decoration:underline}
+.qnew{background:var(--card);border-radius:18px;padding:20px}.qnew h2{margin:0 0 4px}.qh3{margin:22px 0 4px}.qdrop{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;border:2px dashed var(--line);border-radius:16px;background:var(--bg);color:var(--ink);padding:28px 16px;font:inherit;font-size:32px;cursor:pointer}.qdrop b{font-size:17px}.qdrop small{font-size:13px;color:var(--mute)}.qdrop:hover{border-color:#ff7a45}
+.qpaste{margin-top:12px}.qpaste summary{cursor:pointer;color:var(--mute);font-size:14px}.qpaste textarea{width:100%;box-sizing:border-box;margin:8px 0;font:13px ui-monospace,monospace;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink)}
+.qok{font-weight:700;margin:0 0 10px}.ques{display:flex;flex-wrap:wrap;gap:8px}.ques button{display:flex;align-items:center;gap:8px;font:inherit;font-size:14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:10px 12px;cursor:pointer;text-align:start}.ques button i{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}.ques button[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--card));font-weight:700}.qgo[disabled]{opacity:.5;cursor:default}
 </style>
 </head>
 <body>
@@ -858,7 +862,7 @@ function pickImport(){
 const verified=u=>!!u&&(u.emailVerified||u.providerData.some(p=>p.providerId==='google.com'));
 const hasPw=()=>!!(S.user&&S.user.providerData.some(p=>p.providerId==='password'));
 const isOwner=()=>!!(S.user&&S.user.email===OWNER);
-const APPV='32 · 30 déc.';
+const APPV='33 · 30 déc.';
 function acctBar(){
  const canImport=S.db&&(isOwner()||S.db.kind==='claude'||!S.cours.size);
  return `<div class="acct"><div><h3>Mon compte</h3><p>${S.user?esc(S.user.email):'Version Claude'}</p><p class="appv">Version ${APPV}</p></div><div class="btns"><button data-act="export">Exporter mes données</button>${canImport?'<button data-act="import">Importer un fichier</button>':''}<button data-act="fx">Fonctions</button>${isOwner()?'<button data-act="access">Qui a accès</button>':''}${S.user&&!hasPw()?'<button data-act="setpw">Créer un mot de passe pour l’app</button>':''}${S.user?'<button data-act="logout">Se déconnecter</button>':''}</div>${S.user&&!hasPw()?'<p class="acnote">Dans l’app installée sur l’écran d’accueil ou le Dock, la connexion Google est souvent bloquée par Apple. Crée un mot de passe ici, puis connecte-toi dans l’app avec ton adresse e-mail et ce mot de passe.</p>':''}</div>`;
@@ -1267,11 +1271,8 @@ function qValid(d){
   if(!Array.isArray(q.reponses)||!q.reponses.length||q.reponses.some(r=>!ls.includes(r)))throw new Error('Question '+(k+1)+' : réponses invalides')});
  return d}
 window.importAnnale=async json=>{let l=typeof json==='string'?JSON.parse(json):json;l=Array.isArray(l)?l:[l];let n=0;
- for(const d of l){qValid(d);const id=d.id||('a'+uid());const {id:_,...rest}=d;await S.db.set('annales',id,{...rest,ajoute:rest.ajoute||new Date().toISOString(),ordre:rest.ordre||Date.now()});n++}
+ for(const d of l){qValid(d);const id=d.id||('a'+uid());const {id:_,...rest}=d;const ue=rest.ue||qUe(rest);const u=ue&&S.cours.get(ue);await S.db.set('annales',id,{...rest,...(u?{ue,matiere:u.nom,semestre:semOf(u)}:{}),ajoute:rest.ajoute||new Date().toISOString(),ordre:rest.ordre||Date.now()});n++}
  toast(n+(n>1?' annales importées':' annale importée'),()=>{});return n};
-function qcmHome(){
- const all=annales(),nt=S.tents.size;
- return `<button class="sem" data-act="openqcm" style="--acc:${QCOL}"><h4>Annales QCM</h4><p>${S.loaded.a?(all.length?`${all.length} annale${all.length>1?'s':''} · ${all.reduce((a,x)=>a+x.questions.length,0)} questions`:'Entraîne-toi sur tes annales'):'Chargement…'}</p>${nt?`<p style="margin:0">${nt} tentative${nt>1?'s':''} · meilleure note <b style="color:var(--ink)">${fmt20(Math.max(...[...S.tents.values()].map(t=>t.note20||0)))}/20</b></p>`:''}</button>`}
 let QR=LS.get('qcmrun',null);const qSave=()=>LS.set('qcmrun',QR);
 function qStart(id,only){const a=S.annales.get(id);if(!a)return;
  let idx=a.questions.map((_,k)=>k);if(only&&only.length)idx=idx.filter(k=>only.includes(k));
@@ -1289,24 +1290,8 @@ function qFinish(){const a=S.annales.get(QR.aid);const r=qResult();QR.done=true;
  w(S.db.set('tentatives','t'+uid(),{annale:QR.aid,titre:a.titre,matiere:a.matiere||'',date:new Date().toISOString(),note20:Math.round(r.note20*100)/100,pts:r.pts,max:r.max,ok:r.ok.map(k=>a.questions[k].n||k+1),ko:r.ko.map(k=>a.questions[k].n||k+1),mode:QR.mode,erreurs:!!QR.only,duree:Math.round((Date.now()-QR.t0)/1000)}));
  render();scrollTo({top:0});
  setTimeout(()=>{if(r.note20>=15)bravo();else if(r.note20>=10)party()},350)}
-function qList(){
- const all=annales();const mats=[...new Set(all.map(a=>a.matiere||'Autre'))];const f=S.qmat&&mats.includes(S.qmat)?S.qmat:'';
- const ts=[...S.tents.values()];const avg=ts.length?ts.reduce((s,t)=>s+(t.note20||0),0)/ts.length:0;
- let h=`<div class="qhead"><div class="kpi"><b>${all.length}</b><span>annales</span></div><div class="kpi"><b>${all.reduce((a,x)=>a+x.questions.length,0)}</b><span>questions</span></div><div class="kpi"><b>${ts.length}</b><span>tentatives</span></div><div class="kpi"><b>${ts.length?fmt20(avg):'–'}</b><span>moyenne /20</span></div></div>`;
- if(QR&&!QR.done&&S.annales.has(QR.aid))h+=`<button class="qresume" data-act="qresume"><span>▶</span><div><b>Reprendre « ${esc(S.annales.get(QR.aid).titre)} »</b><small>Question ${QR.i+1} sur ${QR.order.length}</small></div></button>`;
- if(mats.length>1)h+=`<div class="chips qchips"><button data-act="qmat" data-v="" aria-pressed="${!f}">Toutes</button>${mats.map(m=>`<button data-act="qmat" data-v="${esc(m)}" aria-pressed="${f===m}">${esc(m.split(' : ')[0])}</button>`).join('')}</div>`;
- const shown=all.filter(a=>!f||(a.matiere||'Autre')===f);
- h+=shown.length?`<div class="qgrid">${shown.map(a=>{const t=tentsOf(a.id),best=t.length?Math.max(...t.map(x=>x.note20||0)):null,last5=t.slice(0,6).reverse();const c=matColor(a.matiere);
-  return `<div class="qcard" style="--c:${c}"><div class="qct"><span class="qdot"></span><small>${esc((a.matiere||'').split(' : ')[0]||'Annale')}${a.source&&a.source.type?' · '+esc(a.source.type):''}</small><button class="more" data-act="qmenu" data-v="${esc(a.id)}" aria-label="Options de l'annale">⋯</button></div>
-<h3>${esc(a.titre||'Annale')}</h3><p class="qmeta">${a.questions.length} questions${a.questions.some(q=>q.certitude==='a_verifier')?' · <span class="qwarn">réponses à vérifier</span>':''}</p>
-<div class="qhist">${last5.length?last5.map(x=>`<i style="height:${8+Math.round((x.note20||0)/20*36)}px;background:${(x.note20||0)>=15?'#0f7a43':(x.note20||0)>=10?'#43b36b':'#e8664f'}" title="${fmt20(x.note20||0)}/20"></i>`).join(''):'<em>Pas encore tentée</em>'}</div>
-<div class="qfoot"><span>${best!=null?`Meilleure note <b>${fmt20(best)}/20</b>`:''}</span><button class="qgo" data-act="qstart" data-v="${esc(a.id)}">Lancer ▶</button></div></div>`}).join('')}</div>`
-  :`<div class="qempty"><div class="qbig">📝</div><h3>Aucune annale pour l'instant</h3><p>Envoie ton annale corrigée à Claude (PDF ou photo). Il la transforme en QCM et l'ajoute ici. Tu peux aussi importer un fichier .json qu'il t'a donné.</p></div>`;
- h+=`<div class="qtools"><label class="qmode"><span>Mode</span><button data-act="qsetmode" data-v="exam" aria-pressed="${LS.get('qmode','exam')==='exam'}">Examen</button><button data-act="qsetmode" data-v="train" aria-pressed="${LS.get('qmode','exam')==='train'}">Entraînement</button></label><button class="qimp" data-act="qimport">Importer un fichier .json</button></div>
-<p class="qhint">${LS.get('qmode','exam')==='exam'?'Mode examen : tu réponds à tout, puis tu vois ta note et la correction.':'Mode entraînement : tu vois la bonne réponse et l\u2019explication après chaque question.'}</p>`;
- return h}
 function qPlay(){
- const a=S.annales.get(QR.aid);if(!a){QR=null;qSave();return qList()}
+ const a=S.annales.get(QR.aid);if(!a){QR=null;qSave();S.qplay=false;return ''}
  const n=QR.order.length,k=QR.order[QR.i],q=a.questions[k],perm=QR.perm[k],sel=new Set(QR.ans[k]||[]),checked=QR.mode==='train'&&QR.chk[k];const good=new Set(q.reponses);
  const dots=QR.order.map((kk,j)=>{const an=(QR.ans[kk]||[]).length;let cl=j===QR.i?'cur':an?'on':'';if(QR.mode==='train'&&QR.chk[kk])cl+=qScore(a,a.questions[kk],QR.ans[kk]).ok?' ok':' ko';return `<button class="${cl}" data-act="qgo" data-v="${j}" aria-label="Question ${j+1}"></button>`}).join('');
  const opts=perm.map((p,j)=>{const o=q.propositions[p],on=sel.has(o.l);let st='';if(checked)st=good.has(o.l)?(on?' good':' miss'):(on?' bad':'');
@@ -1333,7 +1318,7 @@ function qEnd(){
  const byC={};for(const k of QR.order){const q=a.questions[k];const c=q.cours||'Sans cours';byC[c]=byC[c]||{ok:0,n:0,th:new Set()};byC[c].n++;if(r.ok.includes(k))byC[c].ok++;else if(q.theme)byC[c].th.add(q.theme)}
  const ring=`<svg viewBox="0 0 120 120" class="qring"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--soft)" stroke-width="12"/><circle cx="60" cy="60" r="52" fill="none" stroke="${n20>=15?'#0f7a43':n20>=10?'#43b36b':'#e8664f'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${Math.round(n20/20*327)} 327" transform="rotate(-90 60 60)"/></svg>`;
  const wrong=r.ko.map(k=>{const q=a.questions[k],perm=QR.perm[k],sel=new Set(QR.ans[k]||[]),good=new Set(q.reponses);
-  return `<details class="qerr"><summary><span class="qetag">${esc(q.cours||'')}</span>${esc(qStem(q.enonce))}</summary><div>${perm.map((p,j)=>{const o=q.propositions[p];const g=good.has(o.l),s=sel.has(o.l);return `<p class="qe ${g?'g':''} ${s&&!g?'b':''}"><b>${LET[j]}</b> ${esc(o.texte)} ${g?'<em>✓ bonne réponse</em>':s?'<em>✗ ton choix</em>':''}</p>${q.explications&&q.explications[o.l]?`<p class="qexp">${esc(q.explications[o.l])}</p>`:''}`}).join('')}</div></details>`}).join('');
+  return `<details class="qerr"><summary><span class="qetag">${esc(q.cours||'')}</span>${esc(qStem(q.enonce))}</summary><div>${perm.map((p,j)=>{const o=q.propositions[p];const g=good.has(o.l),s=sel.has(o.l);return `<p class="qe ${g?'g':''} ${s&&!g?'b':''} ${s?'s':''}"><b>${LET[j]}</b> ${esc(o.texte)} ${g&&s?'<em>✓ bonne réponse · tu l’avais cochée</em>':g?'<em>✓ bonne réponse · oubliée</em>':s?'<em>✗ tu l’avais cochée</em>':''}</p>${q.explications&&q.explications[o.l]?`<p class="qexp">${esc(q.explications[o.l])}</p>`:''}`}).join('')}</div></details>`}).join('');
  return `<div class="qend">
 <div class="qscore">${ring}<div class="qnote"><b>${fmt20(n20)}</b><span>/20</span></div></div>
 <h2>${verdict[0]}</h2><p class="qvsub">${verdict[1]}</p>
@@ -1342,26 +1327,80 @@ function qEnd(){
 <div><h3>📚 À revoir</h3>${Object.entries(byC).filter(([,v])=>v.ok<v.n).map(([c,v])=>`<span class="qpill r">${esc(c)} · ${v.n-v.ok} erreur${v.n-v.ok>1?'s':''}${v.th.size?' ('+esc([...v.th].join(', '))+')':''}</span>`).join('')||'<p class="qnone">Rien à revoir, bravo !</p>'}</div></div>
 ${wrong?`<h3 class="qh3">Tes erreurs, avec la correction</h3>${wrong}`:''}
 <div class="qendnav"><button class="qgo" data-act="qagain">🔀 Recommencer (nouvel ordre)</button>${r.ko.length?`<button class="qgo alt" data-act="qerrs">${r.ko.length>1?'Refaire mes '+r.ko.length+' erreurs':'Refaire mon erreur'}</button>`:''}<button class="qback" data-act="qquit">Retour aux annales</button></div></div>`}
+// Each QCM belongs to one UE (subject) of one semester: colour, tab and semester come from that UE.
+const qUe=a=>{if(a.ue&&S.cours.has(a.ue))return a.ue;const m=String(a.matiere||'').trim().toLowerCase();const u=m&&[...S.cours.values()].find(c=>String(c.nom).toLowerCase()===m||String(c.court||'').toLowerCase()===m);return u?u.id:null};
+const qSem=a=>{const u=S.cours.get(qUe(a));return u?semOf(u):(a.semestre||null)};
+const qOfSem=sem=>annales().filter(a=>qSem(a)===sem);
+const qOfUe=id=>annales().filter(a=>qUe(a)===id);
+function qcmHome(){
+ return sems().map(s=>{const l=qOfSem(s.id),ids=new Set(l.map(a=>a.id)),ts=[...S.tents.values()].filter(t=>ids.has(t.annale));const best=ts.length?Math.max(...ts.map(t=>t.note20||0)):null;
+  return `<button class="sem" data-act="openqcm" data-v="${esc(s.id)}" style="--acc:${QCOL}"><h4>QCM · ${esc(s.nom)}</h4><p>${!S.loaded.a?'Chargement…':l.length?`${l.length} QCM · ${l.reduce((n,a)=>n+a.questions.length,0)} questions`:'Pas encore de QCM'}</p>${best!=null?`<p style="margin:0">${ts.length} tentative${ts.length>1?'s':''} · meilleure note <b style="color:var(--ink)">${fmt20(best)}/20</b></p>`:''}</button>`}).join('')}
+function qTabs(){const us=ues(S.qsem);
+ const t=`<button data-act="qtab" data-v="new" aria-current="${S.qtab==='new'}" style="--c:${QCOL}">＋ Nouveau QCM</button>`+us.map(u=>{const n=qOfUe(u.id).length;return `<button data-act="qtab" data-v="${esc(u.id)}" aria-current="${S.qtab===u.id}" style="--c:${col6(u.couleur)}"><i></i>${esc(u.court||u.nom)}${n?` · ${n}`:''}</button>`}).join('');
+ const el=$('#tabs');if(el.dataset.h!==t){el.innerHTML=t;el.dataset.h=t;el.querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})}}
+function qCards(list){return `<div class="qgrid">${list.map(a=>{const t=tentsOf(a.id),best=t.length?Math.max(...t.map(x=>x.note20||0)):null,last5=t.slice(0,6).reverse();const u=S.cours.get(qUe(a));const c=u?col6(u.couleur):QCOL;
+  return `<div class="qcard" style="--c:${c}"><div class="qct"><span class="qdot"></span><small>${esc(u?(u.court||u.nom):'À classer')}${a.source&&a.source.type?' · '+esc(a.source.type):''}</small><button class="more" data-act="qmenu" data-v="${esc(a.id)}" aria-label="Options du QCM">⋯</button></div>
+<h3>${esc(a.titre||'QCM')}</h3><p class="qmeta">${a.questions.length} questions${a.questions.some(q=>q.certitude==='a_verifier')?' · <span class="qwarn">réponses à vérifier</span>':''}</p>
+<div class="qhist">${last5.length?last5.map(x=>`<i style="height:${8+Math.round((x.note20||0)/20*36)}px;background:${(x.note20||0)>=15?'#0f7a43':(x.note20||0)>=10?'#43b36b':'#e8664f'}" title="${fmt20(x.note20||0)}/20"></i>`).join(''):'<em>Pas encore tenté</em>'}</div>
+<div class="qfoot"><span>${best!=null?`Meilleure note <b>${fmt20(best)}/20</b>`:''}</span><button class="qgo" data-act="qstart" data-v="${esc(a.id)}">Lancer ▶</button></div></div>`}).join('')}</div>`}
+const qModeBar=()=>`<div class="qtools"><label class="qmode"><span>Mode</span><button data-act="qsetmode" data-v="exam" aria-pressed="${LS.get('qmode','exam')==='exam'}">Examen</button><button data-act="qsetmode" data-v="train" aria-pressed="${LS.get('qmode','exam')==='train'}">Entraînement</button></label></div>
+<p class="qhint">${LS.get('qmode','exam')==='exam'?'Mode examen : tu réponds à tout (tu peux revenir en arrière et changer), puis tu vois ta note et la correction à la fin.':'Mode entraînement : après chaque question tu valides, et tu vois tout de suite la bonne réponse et l\u2019explication.'}</p>`;
+function qList(){
+ const u=S.cours.get(S.qtab);const list=qOfUe(S.qtab);const ids=new Set(list.map(a=>a.id));const ts=[...S.tents.values()].filter(t=>ids.has(t.annale));const avg=ts.length?ts.reduce((s,t)=>s+(t.note20||0),0)/ts.length:0;
+ let h=`<div class="qhead" style="--c:${col6(u.couleur)}"><div class="kpi"><b>${list.length}</b><span>QCM</span></div><div class="kpi"><b>${list.reduce((n,a)=>n+a.questions.length,0)}</b><span>questions</span></div><div class="kpi"><b>${ts.length}</b><span>tentatives</span></div><div class="kpi"><b>${ts.length?fmt20(avg):'–'}</b><span>moyenne /20</span></div></div>`;
+ if(QR&&!QR.done&&S.annales.has(QR.aid)&&qUe(S.annales.get(QR.aid))===S.qtab)h+=`<button class="qresume" data-act="qresume"><span>▶</span><div><b>Reprendre « ${esc(S.annales.get(QR.aid).titre)} »</b><small>Question ${QR.i+1} sur ${QR.order.length}</small></div></button>`;
+ h+=list.length?qCards(list):`<div class="qempty"><div class="qbig">📝</div><h3>Pas encore de QCM en ${esc(u.court||u.nom)}</h3><p>Envoie une annale corrigée à Claude, ou ajoute un fichier dans l'onglet « Nouveau QCM ».</p><button class="qgo" data-act="qtab" data-v="new" style="--c:${col6(u.couleur)};margin-top:12px">＋ Nouveau QCM</button></div>`;
+ return h+qModeBar()}
+let QIMP=null;
+function qNew(){
+ const us=ues(S.qsem);const orphans=annales().filter(a=>!qUe(a));
+ let h=`<div class="qnew"><h2>Ajouter un QCM</h2><p class="qhint">Claude te donne un fichier .json pour chaque annale. Choisis-le ici (depuis Fichiers sur iPhone ou iPad), ou colle son texte.</p>`;
+ if(!QIMP)h+=`<button class="qdrop" data-act="qfile">📄<b>Choisir un fichier .json</b><small>Depuis Fichiers, iCloud Drive, Téléchargements…</small></button>
+<details class="qpaste"><summary>ou coller le texte du fichier</summary><textarea id="qpastet" rows="5" placeholder='{"format":"mes-cours-qcm/1", …}'></textarea><button class="qgo" data-act="qpasted">Lire le texte</button></details>`;
+ else{const d=QIMP;const sel=QIMP.ue&&us.some(u=>u.id===QIMP.ue)?QIMP.ue:'';const nv=d.questions.filter(q=>q.certitude==='a_verifier').length;
+  h+=`<div class="qform"><p class="qok">✓ ${d.questions.length} questions trouvées${nv?` · <span class="qwarn">${nv} à vérifier</span>`:''}</p>
+<label class="bkl">Nom du QCM<input id="qname" value="${esc(QIMP.titre||'')}" placeholder="Ex. Annale 2024 session 1"></label>
+<p class="bkl" style="margin:12px 0 6px">C'est pour quel cours ?</p><div class="ques">${us.map(u=>`<button data-act="qpickue" data-v="${esc(u.id)}" aria-pressed="${sel===u.id}" style="--c:${col6(u.couleur)}"><i></i>${esc(u.nom)}</button>`).join('')||'<p class="qnone">Ajoute d\u2019abord une UE dans ce semestre.</p>'}</div>
+<div class="qendnav" style="justify-content:flex-end"><button class="qback" data-act="qimpcancel">Annuler</button><button class="qgo" data-act="qimpgo" ${sel?'':'disabled'} style="--c:${sel?col6(S.cours.get(sel).couleur):'#999'}">Ajouter le QCM ✓</button></div></div>`}
+ h+=`</div>`;
+ if(orphans.length)h+=`<h3 class="qh3">À classer</h3><p class="qhint">Ces QCM n'ont pas encore de cours. Ouvre ⋯ › « Changer de cours ».</p>`+qCards(orphans);
+ return h}
 function renderQcm(){
- $('#back').hidden=false;$('#back').textContent='‹ Accueil';$('#tabs').hidden=true;$('#tools').hidden=true;$('#title').textContent='Annales QCM';
+ if(!S.qsem||!S.sems.has(S.qsem))S.qsem=(sems()[0]||{}).id;
+ const s=S.sems.get(S.qsem);$('#back').hidden=false;$('#back').textContent='‹ Accueil';$('#tools').hidden=true;$('#title').textContent='QCM · '+(s?s.nom:'');
  const v=$('#view');
- if(!S.loaded.a){v.innerHTML=`<div class="empty"><p>Chargement de tes annales…</p></div>`;return}
+ if(!S.loaded.a){$('#tabs').hidden=true;v.innerHTML=`<div class="empty"><p>Chargement de tes QCM…</p></div>`;return}
  const playing=QR&&S.qplay&&S.annales.has(QR.aid);
- v.innerHTML=playing?(QR.done?qEnd():qPlay()):qList();
-}
+ if(playing){$('#tabs').hidden=true;v.innerHTML=QR.done?qEnd():qPlay();return}
+ const us=ues(S.qsem);if(S.qtab!=='new'&&!us.some(u=>u.id===S.qtab))S.qtab=(us.find(u=>qOfUe(u.id).length)||{}).id||'new';
+ $('#tabs').hidden=false;qTabs();
+ v.innerHTML=S.qtab==='new'?qNew():qList()}
 function qMenu(b,id){const a=S.annales.get(id);if(!a)return;
- menu(b,[{label:'Renommer…',on:()=>ask("Nom de l'annale",a.titre||'',t=>w(S.db.update('annales',id,{titre:t})))},
+ menu(b,[{label:'Renommer…',on:()=>ask("Nom du QCM",a.titre||'',t=>w(S.db.update('annales',id,{titre:t})))},
+  {label:'Changer de cours…',on:()=>menu(b,ues(S.qsem).map(u=>({label:(qUe(a)===u.id?'✓ ':'')+(u.court||u.nom),on:()=>w(S.db.update('annales',id,{ue:u.id,matiere:u.nom}))})),'Cours du QCM')},
   ...(tentsOf(id).length?[{label:'Effacer mon historique ('+tentsOf(id).length+')',on:()=>{const l=tentsOf(id);l.forEach(t=>w(S.db.del('tentatives',t.id)));toast('Historique effacé',()=>l.forEach(t=>{const {id:tid,...d}=t;w(S.db.set('tentatives',tid,d))}))}}]:[]),
-  {label:'Exporter en .json',on:()=>{const {id:_,...d}=a;const bl=new Blob([JSON.stringify(d,null,1)],{type:'application/json'});const x=document.createElement('a');x.href=URL.createObjectURL(bl);x.download=(a.titre||'annale')+'.json';document.body.appendChild(x);x.click();setTimeout(()=>x.remove(),2000)}},
-  {label:'Supprimer',danger:true,on:()=>{const {id:_,...d}=a;w(S.db.del('annales',id));toast('« '+(a.titre||'Annale')+' » supprimée',()=>w(S.db.set('annales',id,d)))}}],a.titre)}
-function qImport(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';
- i.onchange=async()=>{const f=i.files[0];if(!f)return;try{await window.importAnnale(await f.text())}catch(e){console.error(e);toast("Ce fichier n'est pas une annale valide : "+e.message,()=>{})}};i.click()}
+  {label:'Télécharger le fichier .json',on:()=>{const {id:_,...d}=a;qDownload((a.titre||'qcm')+'.json',JSON.stringify(d,null,1))}},
+  {label:'Supprimer',danger:true,on:()=>{const {id:_,...d}=a;w(S.db.del('annales',id));toast('« '+(a.titre||'QCM')+' » supprimé',()=>w(S.db.set('annales',id,d)))}}],a.titre)}
+// iPhone/iPad: share sheet (Enregistrer dans Fichiers) when available, else a normal download.
+async function qDownload(name,text){const f=new File([text],name.replace(/[\\/:*?"<>|]/g,'-'),{type:'application/json'});
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})&&/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
+ const x=document.createElement('a');x.href=URL.createObjectURL(f);x.download=f.name;document.body.appendChild(x);x.click();setTimeout(()=>{URL.revokeObjectURL(x.href);x.remove()},3000)}
+function qLoad(text){let d;try{d=JSON.parse(text);if(Array.isArray(d))d=d[0];qValid(d)}catch(e){toast("Ce fichier n'est pas un QCM valide : "+e.message,()=>{});return}
+ QIMP={...d,ue:qUe(d)};render()}
+function qImport(){const i=document.createElement('input');i.type='file';i.accept='application/json,.json,text/plain';
+ i.onchange=async()=>{const f=i.files[0];if(f)qLoad(await f.text())};i.click()}
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(!a.startsWith('q')&&a!=='openqcm')return;
- if(a==='openqcm'){S.sem=QCM;S.qplay=false;render();scrollTo({top:0})}
- else if(a==='qmat'){S.qmat=b.dataset.v;render()}
+ if(a==='openqcm'){S.sem=QCM;S.qsem=b.dataset.v;S.qtab=LS.get('qtab:'+b.dataset.v,'');S.qplay=false;QIMP=null;render();scrollTo({top:0})}
+ else if(a==='qtab'){S.qtab=b.dataset.v;LS.set('qtab:'+S.qsem,S.qtab);S.qplay=false;render();scrollTo({top:0})}
+ else if(a==='qfile')qImport();
+ else if(a==='qpasted'){const t=$('#qpastet');if(t&&t.value.trim())qLoad(t.value)}
+ else if(a==='qpickue'){if(QIMP){const n=$('#qname');if(n)QIMP.titre=n.value;QIMP.ue=b.dataset.v;render()}}
+ else if(a==='qimpcancel'){QIMP=null;render()}
+ else if(a==='qimpgo'){if(!QIMP||!QIMP.ue)return;const u=S.cours.get(QIMP.ue);const n=$('#qname');const {ue,...d}=QIMP;const id=d.id||('a'+uid());delete d.id;
+  w(S.db.set('annales',id,{...d,titre:(n&&n.value.trim())||d.titre||'QCM',ue,matiere:u?u.nom:d.matiere||'',semestre:u?semOf(u):S.qsem,ajoute:new Date().toISOString(),ordre:Date.now()}));
+  QIMP=null;S.qtab=ue;LS.set('qtab:'+S.qsem,ue);toast('QCM ajouté en '+(u?(u.court||u.nom):''),()=>{});render();scrollTo({top:0})}
  else if(a==='qsetmode'){LS.set('qmode',b.dataset.v);render()}
- else if(a==='qimport')qImport();
  else if(a==='qmenu')qMenu(b,b.dataset.v);
  else if(a==='qstart'){S.qplay=true;qStart(b.dataset.v)}
  else if(a==='qresume'){S.qplay=true;render();scrollTo({top:0})}
